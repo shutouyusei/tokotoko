@@ -1,2 +1,6 @@
 .DS_Store
 .build/
+temp/
+__pycache__/
+.ruff_cache/
+/build/
