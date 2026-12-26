@@ -1,4 +1,5 @@
 import Foundation
+import Observation
 
 /// When she is there.
 enum Presence: String, CaseIterable {
@@ -9,43 +10,40 @@ enum Presence: String, CaseIterable {
 }
 
 /// What the user chose; it is kept between starts.
+///
+/// Whoever changes something only sets it here: `onChange` tells the keeper, who sees to the rest.
 @MainActor
+@Observable
 final class Settings {
     private enum Key: String {
         case presence, work, rest, size
     }
 
-    private let store: UserDefaults
+    var presence: Presence { didSet { keep(presence.rawValue, as: .presence) } }
+    /// Minutes of work before she comes.
+    var work: Double { didSet { keep(work, as: .work) } }
+    /// Minutes of rest before she goes.
+    var rest: Double { didSet { keep(rest, as: .rest) } }
+    /// How large she is drawn; 1 is the usual size.
+    var size: Double { didSet { keep(size, as: .size) } }
+
+    @ObservationIgnored var onChange: () -> Void = {}
+    @ObservationIgnored private let store: UserDefaults
 
     init(store: UserDefaults = .standard) {
+        func number(_ key: Key, or usual: Double) -> Double {
+            let kept = store.double(forKey: key.rawValue)
+            return kept > 0 ? kept : usual
+        }
         self.store = store
+        presence = store.string(forKey: Key.presence.rawValue).flatMap(Presence.init) ?? .timer
+        work = number(.work, or: 25)
+        rest = number(.rest, or: 5)
+        size = number(.size, or: 1)
     }
 
-    var presence: Presence {
-        get { store.string(forKey: Key.presence.rawValue).flatMap(Presence.init) ?? .timer }
-        set { store.set(newValue.rawValue, forKey: Key.presence.rawValue) }
-    }
-
-    /// Minutes of work before she comes.
-    var work: Double {
-        get { number(.work, or: 25) }
-        set { store.set(newValue, forKey: Key.work.rawValue) }
-    }
-
-    /// Minutes of rest before she goes.
-    var rest: Double {
-        get { number(.rest, or: 5) }
-        set { store.set(newValue, forKey: Key.rest.rawValue) }
-    }
-
-    /// How large she is drawn; 1 is the usual size.
-    var size: Double {
-        get { number(.size, or: 1) }
-        set { store.set(newValue, forKey: Key.size.rawValue) }
-    }
-
-    private func number(_ key: Key, or usual: Double) -> Double {
-        let kept = store.double(forKey: key.rawValue)
-        return kept > 0 ? kept : usual
+    private func keep(_ value: Any, as key: Key) {
+        store.set(value, forKey: key.rawValue)
+        onChange()
     }
 }

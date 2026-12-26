@@ -11,5 +11,6 @@ let package = Package(
         .executableTarget(name: "PackFrames", dependencies: ["Frames"]),
         .testTarget(name: "LifeTests", dependencies: ["Life"]),
         .testTarget(name: "FramesTests", dependencies: ["Frames"]),
+        .testTarget(name: "TokotokoTests", dependencies: ["Tokotoko"]),
     ]
 )

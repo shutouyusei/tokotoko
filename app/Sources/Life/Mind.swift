@@ -121,10 +121,10 @@ public struct Mind: Sendable {
         if peeks {
             (hasPeeked, isComing, sincePeek) = (true, true, 0)
             walker.ask(.peek, at: Self.closeUp(on: ground))
-        } else if cute <= 0, walker.place.z > ground.front - 1.5 {
+        } else if cute <= 0, !ground.isCloseUp(walker.place) {
             cute = Double.random(in: habits.cute)
             walker.ask(.wave)
-        } else if rest <= 0 || walker.place.z < ground.front - 1.5 {
+        } else if rest <= 0 || ground.isCloseUp(walker.place) {
             rest = Double.random(in: habits.rest)
             walker.ask(nil, at: somewhere(from: walker.place, on: ground, awayFrom: pointer))
         }

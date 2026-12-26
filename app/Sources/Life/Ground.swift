@@ -32,6 +32,8 @@ public struct Ground: Equatable, Sendable {
     private static let peekShare = 1.05
     /// Kept free below her feet even without a Dock, so that her face is high enough when she peeks.
     private static let sillShare = 0.08
+    /// How far in front of the ground she counts as close up, in her units.
+    private static let closeness = 1.5
     /// Half of her width with her arms out, in her units.
     private static let wing = 1.0
 
@@ -109,6 +111,20 @@ public struct Ground: Equatable, Sendable {
         let x = (point(of: place).x - screen.width / 2) / scale(at: depth)
         let side = screen.width / 2 / scale(at: depth)
         return Place(x: min(max(x, -side), side), z: depth)
+    }
+
+    /// The place that looks the same as one on another ground, as when the screen or her size has changed.
+    public func place(matching place: Place, on other: Ground) -> Place {
+        let feet = other.point(of: place)
+        return self.place(
+            at: CGPoint(
+                x: feet.x * screen.width / other.screen.width, y: feet.y * screen.height / other.screen.height
+            ))
+    }
+
+    /// Whether she stands in front of the ground, where she covers a lot of the screen.
+    public func isCloseUp(_ place: Place) -> Bool {
+        place.z < front - Self.closeness
     }
 
     /// A place just off the screen, halfway back.

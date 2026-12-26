@@ -10,14 +10,15 @@ final class Menu: NSObject, NSMenuDelegate {
     private static let rests = [3.0, 5, 10, 15]
     private static let sizes = [("小", 0.75), ("中", 1.0), ("大", 1.3)]
 
+    private let companion: Companion
     private let keeper: Keeper
+    private let settings: Settings
     private let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
 
-    private var companion: Companion { keeper.companion }
-    private var settings: Settings { keeper.settings }
-
-    init(for keeper: Keeper) {
+    init(for companion: Companion, kept keeper: Keeper, settings: Settings) {
+        self.companion = companion
         self.keeper = keeper
+        self.settings = settings
         super.init()
         item.button?.image = NSImage(systemSymbolName: "figure.walk", accessibilityDescription: "Tokotoko")
         let menu = NSMenu()
@@ -28,14 +29,15 @@ final class Menu: NSObject, NSMenuDelegate {
     func menuNeedsUpdate(_ menu: NSMenu) {
         menu.removeAllItems()
         menu.autoenablesItems = false
-        if keeper.presence == .timer { addTimer(to: menu) }
+        if settings.presence == .timer { addTimer(to: menu) }
         let isOut = companion.isOut
         add(companion.isSitting && isOut ? "歩かせる" : "座らせる", #selector(toggleSeat), to: menu, isOn: isOut)
         add("手を振る", #selector(wave), to: menu, isOn: isOut)
         add("のぞきに来る", #selector(peek), to: menu, isOn: isOut)
         menu.addItem(.separator())
         addChoices(
-            "出方", Self.presences.map { ($0.0, $0.1 == keeper.presence) }, #selector(choosePresence), to: menu)
+            "出方", Self.presences.map { ($0.0, $0.1 == settings.presence) }, #selector(choosePresence),
+            to: menu)
         addChoices(
             "作業の長さ", Self.works.map { ("\(Int($0))分", $0 == settings.work) }, #selector(chooseWork), to: menu)
         addChoices(
@@ -83,21 +85,18 @@ final class Menu: NSObject, NSMenuDelegate {
     @objc private func peek() { companion.peek() }
 
     @objc private func choosePresence(_ sender: NSMenuItem) {
-        keeper.presence = Self.presences[sender.tag].1
+        settings.presence = Self.presences[sender.tag].1
     }
 
     @objc private func chooseWork(_ sender: NSMenuItem) {
         settings.work = Self.works[sender.tag]
-        keeper.changePlan()
     }
 
     @objc private func chooseRest(_ sender: NSMenuItem) {
         settings.rest = Self.rests[sender.tag]
-        keeper.changePlan()
     }
 
     @objc private func chooseSize(_ sender: NSMenuItem) {
         settings.size = Self.sizes[sender.tag].1
-        companion.size = settings.size
     }
 }

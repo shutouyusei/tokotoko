@@ -61,4 +61,17 @@ struct GroundTests {
         let lines = depths.map { ground.point(of: Place(x: 0, z: $0)).y }
         #expect(zip(lines, lines.dropFirst()).allSatisfy { $0 > $1 })
     }
+
+    @Test func keepsHerWhereSheWasWhenTheScreenChanges() {
+        let small = Ground(screen: CGSize(width: 1000, height: 700), top: 24, bottom: 0, size: 0.75)
+        let feet = CGPoint(x: 1470 * 0.25, y: 956 * 0.6)
+        let moved = small.point(of: small.place(matching: ground.place(at: feet), on: ground))
+        #expect(abs(moved.x - 250) < 0.5)
+        #expect(abs(moved.y - 420) < 0.5)
+    }
+
+    @Test func tellsWhenSheIsInTheWay() {
+        #expect(ground.isCloseUp(Place(x: 0, z: ground.peek)))
+        #expect(!ground.isCloseUp(Place(x: 0, z: ground.front)))
+    }
 }
