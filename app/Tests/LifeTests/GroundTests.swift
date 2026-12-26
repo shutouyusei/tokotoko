@@ -70,6 +70,13 @@ struct GroundTests {
         #expect(abs(moved.y - 420) < 0.5)
     }
 
+    @Test(arguments: [0.6, 1.4]) func leavesHerCloseUpWhenHerSizeChanges(size: Double) {
+        let other = Ground(screen: ground.screen, top: 33, bottom: 0, size: size)
+        let place = Place(x: 0.3, z: ground.peek)
+        #expect(other.place(matching: place, on: ground) == place)
+        #expect(other.isCloseUp(place))
+    }
+
     @Test func tellsWhenSheIsInTheWay() {
         #expect(ground.isCloseUp(Place(x: 0, z: ground.peek)))
         #expect(!ground.isCloseUp(Place(x: 0, z: ground.front)))

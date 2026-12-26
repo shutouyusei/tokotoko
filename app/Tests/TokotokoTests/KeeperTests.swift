@@ -66,9 +66,36 @@ struct KeeperTests {
     @Test func keepsTheTimeSpentWhenOnlyTheLengthChanges() {
         let keeper = keeper(when: .timer)
         pass(20, with: keeper)
-        settings.work = 45
-        #expect(keeper.rhythm.left == 25 * 60)
+        settings.work = 60
+        #expect(keeper.rhythm.left == 40 * 60)
         #expect(guest.orders.isEmpty)
+    }
+
+    @Test func followsAnotherLengthOfTheRestThatIsRunning() {
+        let keeper = keeper(when: .timer)
+        pass(27, with: keeper)
+        settings.rest = 10
+        #expect(keeper.rhythm.left == 8 * 60)
+        #expect(guest.orders == [.come(.call)])
+    }
+
+    @Test func startsWithTheSizeThatWasKept() {
+        settings.size = 1.3
+        _ = keeper(when: .timer)
+        #expect(guest.size == 1.3)
+    }
+
+    @Test func looksAtTheClockOnlyWhileItCounts() {
+        settings.work = 0.05 / 60
+        settings.rest = 0.05 / 60
+        let keeper = Keeper(for: guest, settings: settings, step: 0.01, isDark: { false })
+        RunLoop.main.run(until: Date(timeIntervalSinceNow: 1))
+        #expect(guest.orders.starts(with: [.leave, .come(.call), .leave, .come(.call)]))
+        settings.presence = .never
+        guest.orders = []
+        RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.3))
+        #expect(guest.orders.isEmpty)
+        withExtendedLifetime(keeper) {}
     }
 
     @Test func passesTheSizeOn() {

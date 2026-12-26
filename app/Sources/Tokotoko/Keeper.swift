@@ -17,12 +17,12 @@ protocol Visitor: AnyObject {
 /// Decides when she comes and goes, as the settings say.
 @MainActor
 final class Keeper {
-    /// Seconds between looks at the clock. Nothing else runs while she is away.
-    private static let step = 5.0
-
     private(set) var rhythm: Rhythm
     private let visitor: any Visitor
     private let settings: Settings
+    /// Seconds between looks at the clock. Nothing else runs while she is away.
+    private let step: Double
+    private let isDark: () -> Bool
     /// The setting that is being followed.
     private var presence: Presence?
     private let clock = ContinuousClock()  // goes on while the computer sleeps
@@ -31,9 +31,14 @@ final class Keeper {
     /// Keeps the system from slowing the timer down while no window is open.
     private var activity: (any NSObjectProtocol)?
 
-    init(for visitor: any Visitor, settings: Settings) {
+    init(
+        for visitor: any Visitor, settings: Settings, step: Double = 5,
+        isDark: @escaping () -> Bool = { Senses.isDark }
+    ) {
         self.visitor = visitor
         self.settings = settings
+        self.step = step
+        self.isDark = isDark
         rhythm = Rhythm(plan: Self.plan(settings))
         last = clock.now
         settings.onChange = { [weak self] in self?.obey() }
@@ -79,10 +84,10 @@ final class Keeper {
         last = clock.now
         activity = ProcessInfo.processInfo.beginActivity(
             options: .userInitiatedAllowingIdleSystemSleep, reason: "counts the time until the next rest")
-        let timer = Timer(timeInterval: Self.step, repeats: true) { [weak self] _ in
+        let timer = Timer(timeInterval: step, repeats: true) { [weak self] _ in
             MainActor.assumeIsolated { self?.look() }
         }
-        timer.tolerance = Self.step / 5
+        timer.tolerance = step / 5
         RunLoop.main.add(timer, forMode: .common)
         self.timer = timer
     }
@@ -97,7 +102,7 @@ final class Keeper {
         let now = clock.now
         let seconds = (now - last) / .seconds(1)
         last = now
-        pass(seconds, isDark: Senses.isDark)
+        pass(seconds, isDark: isDark())
     }
 
     private func follow(_ turn: Rhythm.Turn) {

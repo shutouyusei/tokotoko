@@ -7,6 +7,8 @@ final class SettingsWindow: NSObject, NSWindowDelegate {
     private let settings: Settings
     private let portrait: () -> CGImage?
     private var window: NSWindow?
+    /// Who had the keys before the window opened.
+    private var previous: NSRunningApplication?
 
     /// - Parameter portrait: Makes a picture of her when the window opens.
     init(settings: Settings, portrait: @escaping () -> CGImage?) {
@@ -16,6 +18,7 @@ final class SettingsWindow: NSObject, NSWindowDelegate {
 
     /// Opens the window, or brings it to the front.
     func show() {
+        if let front = NSWorkspace.shared.frontmostApplication, front != .current { previous = front }
         let window = window ?? make()
         self.window = window
         NSApp.activate(ignoringOtherApps: true)  // the app has no Dock icon, so nobody else brings it forward
@@ -24,6 +27,12 @@ final class SettingsWindow: NSObject, NSWindowDelegate {
 
     func windowWillClose(_ notification: Notification) {
         window = nil
+        // Without a window the app would go on taking the keys, and ⌘Q would end it.
+        if NSApp.isActive, let previous {
+            NSApp.yieldActivation(to: previous)
+            previous.activate()
+        }
+        previous = nil
     }
 
     private func make() -> NSWindow {

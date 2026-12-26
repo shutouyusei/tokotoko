@@ -124,7 +124,7 @@ public struct Mind: Sendable {
         } else if cute <= 0, !ground.isCloseUp(walker.place) {
             cute = Double.random(in: habits.cute)
             walker.ask(.wave)
-        } else if rest <= 0 || ground.isCloseUp(walker.place) {
+        } else if rest <= 0 || ground.isCloseUp(walker.place) || ground.isOffScreen(walker.place) {
             rest = Double.random(in: habits.rest)
             walker.ask(nil, at: somewhere(from: walker.place, on: ground, awayFrom: pointer))
         }

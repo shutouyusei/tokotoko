@@ -12,6 +12,7 @@ Needs macOS 14 and the Command Line Tools; Xcode is not needed.
 | `Sources/Life/` | Her life without a screen or a clock, so that it can be tested |
 | – `Ground` | A level floor in front, a slope behind it. Turns places into points on the screen and back |
 | – `Walker`, `Clip` | Her body: where she is, and how one motion leads to the next |
+| – `Picture` | Which pictures there are, and their files |
 | – `Mind` | Her will in three moods: keeping company, calling for a rest, and saying goodbye |
 | – `Rhythm` | Work and rest by turns |
 | `Sources/Frames/` | A picture and how it is packed: quick to unpack rather than small |

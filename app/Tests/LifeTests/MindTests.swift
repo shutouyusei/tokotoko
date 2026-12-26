@@ -165,6 +165,17 @@ struct MindTests {
         #expect(live(60 * 30) { walker.motion == .peek } < 28 * 30)
     }
 
+    @Test(arguments: [true, false]) func doesNotWaitWhereNobodySeesHer(isLeft: Bool) throws {
+        var mind = Mind()
+        var walker = Walker(at: ground.wings(onTheLeft: isLeft), clips: try sampleClips())
+        for frame in 0..<8 * 30 {
+            if frame == 15 { walker.move(to: walker.place) }  // as when her size changes: she forgets her goal
+            mind.tick(&walker, on: ground, among: work)
+            walker.tick(on: ground)
+        }
+        #expect(!ground.isOffScreen(walker.place))
+    }
+
     @Test func leavesEvenWhenSeatedOnTheWayOut() throws {
         var mind = Mind()
         var walker = Walker(at: Place(x: 0, z: 14), clips: try sampleClips())

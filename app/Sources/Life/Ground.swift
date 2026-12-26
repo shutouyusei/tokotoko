@@ -114,7 +114,9 @@ public struct Ground: Equatable, Sendable {
     }
 
     /// The place that looks the same as one on another ground, as when the screen or her size has changed.
+    /// In front of the ground nothing depends on either.
     public func place(matching place: Place, on other: Ground) -> Place {
+        if other.isCloseUp(place) { return place }
         let feet = other.point(of: place)
         return self.place(
             at: CGPoint(

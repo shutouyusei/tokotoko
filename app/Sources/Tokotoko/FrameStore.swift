@@ -3,32 +3,6 @@ import Frames
 import Life
 import os
 
-/// One picture of her: a motion, the side it is seen from, and the frame.
-struct Picture: Hashable, Sendable {
-    let motion: Motion
-    let side: Int
-    let frame: Int
-
-    /// The picture that shows a walker now.
-    init(of walker: Walker) {
-        self.init(motion: walker.motion, turn: walker.turn, frame: walker.frame)
-    }
-
-    init(motion: Motion, turn: Double, frame: Int) {
-        self.motion = motion
-        self.frame = frame
-        let step = 360 / Double(Clips.directions)
-        side = motion == .walk ? (Int((turn / step).rounded()) + Clips.directions) % Clips.directions : 0
-    }
-
-    /// Its file below the folder with the frames, for example `walk/22.5_003`.
-    var file: String {
-        let degrees = Double(side) * 360 / Double(Clips.directions)
-        let name = degrees == degrees.rounded() ? String(Int(degrees)) : String(degrees)
-        return "\(motion.rawValue)/\(name)_\(String(format: "%03d", frame))"
-    }
-}
-
 /// Reads the pictures, ahead of time where it can.
 final class FrameStore: Sendable {
     private struct Key: Hashable {

@@ -38,6 +38,8 @@ def main() -> None:
     args = sys.argv[sys.argv.index("--") + 1 :]
     out = Path(args[0]).resolve()
     part, parts = map(int, args[1].split("/")) if len(args) > 1 else (0, 1)
+    if not 0 <= part < parts:
+        raise SystemExit(f"there is no part {part} of {parts}: they count from 0")
     out.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory() as model:
         build(Path(model))

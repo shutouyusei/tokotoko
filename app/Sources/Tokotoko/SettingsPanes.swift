@@ -113,6 +113,7 @@ struct GeneralPane: View {
             }
         }
         .pane()
+        .onAppear { status = SMAppService.mainApp.status }
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) {
             _ in
             status = SMAppService.mainApp.status  // it may have been changed in the system settings
