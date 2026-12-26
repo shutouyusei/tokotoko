@@ -1,7 +1,13 @@
+import CoreGraphics
 import Foundation
 
 /// One picture of her: a motion, the side it is seen from, and the frame.
 public struct Picture: Hashable, Sendable {
+    /// Pictures are three wide and four high; these place her in them, as parts of their height.
+    private static let unit = 260.0 / 800
+    private static let soles = 0.9267
+    private static let shape = 600.0 / 800
+
     public let motion: Motion
     private let side: Int
     private let frame: Int
@@ -29,6 +35,21 @@ public struct Picture: Hashable, Sendable {
                 }
             }
         }
+    }
+
+    /// Where a picture of her goes on the screen, down from the upper left corner.
+    public static func box(at place: Place, on ground: Ground) -> CGRect {
+        let feet = ground.point(of: place)
+        let height = ground.scale(at: place.z) / unit
+        return CGRect(
+            x: feet.x - height * shape / 2, y: feet.y - height * soles, width: height * shape, height: height)
+    }
+
+    /// Where her shadow goes: it is darkest in the middle and fades towards the edge of this oval.
+    public static func shadow(at place: Place, on ground: Ground) -> CGRect {
+        let scale = ground.scale(at: place.z)
+        return CGRect(origin: ground.point(of: place), size: .zero).insetBy(
+            dx: -0.55 * scale, dy: -0.17 * scale)
     }
 
     /// Its file below the folder with the frames, without extension, for example `walk/22.5_003`.

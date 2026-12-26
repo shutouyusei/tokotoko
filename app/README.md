@@ -17,6 +17,7 @@ Needs macOS 14 and the Command Line Tools; Xcode is not needed.
 | – `Rhythm` | Work and rest by turns |
 | `Sources/Frames/` | A picture and how it is packed: quick to unpack rather than small |
 | `Sources/PackFrames/` | Packs the pictures when the app is built |
+| `Sources/Demo/` | Takes the pictures for the films of the main README; see `docs/media/make.sh` |
 | `Sources/Tokotoko/` | The app itself |
 | – `Settings`, `Keeper` | What the user chose, and who sees to it: calls her and sends her home |
 | – `Companion` | Brings her onto the screen: runs the clock and draws her |

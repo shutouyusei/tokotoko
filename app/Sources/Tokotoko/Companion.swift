@@ -131,7 +131,7 @@ final class Companion: NSObject, Visitor {
     }
 
     private func draw() {
-        let height = Figure.height(at: walker.place, on: ground) * (stage?.backingScaleFactor ?? 2)
+        let height = Picture.box(at: walker.place, on: ground).height * (stage?.backingScaleFactor ?? 2)
         guard let frame = store.frame(Picture(of: walker), height: height) else { return }
         figure.show(frame, at: walker.place, on: ground)
         let count = clips[walker.motion].ahead.count

@@ -9,6 +9,7 @@ let package = Package(
         .target(name: "Frames"),
         .executableTarget(name: "Tokotoko", dependencies: ["Life", "Frames"]),
         .executableTarget(name: "PackFrames", dependencies: ["Life", "Frames"]),
+        .executableTarget(name: "Demo", dependencies: ["Life"]),
         .testTarget(name: "LifeTests", dependencies: ["Life"]),
         .testTarget(name: "FramesTests", dependencies: ["Frames"]),
         .testTarget(name: "TokotokoTests", dependencies: ["Tokotoko"]),

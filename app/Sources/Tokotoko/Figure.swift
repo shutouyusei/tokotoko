@@ -5,10 +5,6 @@ import Life
 /// Her picture and her shadow on the screen.
 @MainActor
 final class Figure {
-    /// Pictures are three wide and four high; these place her in them, as parts of their height.
-    private static let unit = 260.0 / 800
-    private static let soles = 0.9267
-    private static let shape = 600.0 / 800
     /// Fainter parts of the picture do not count as her body.
     private static let solid = 0.16
 
@@ -27,28 +23,20 @@ final class Figure {
         layer.addSublayer(body)
     }
 
-    /// How tall her picture is at a place, in points.
-    static func height(at place: Place, on ground: Ground) -> Double {
-        ground.scale(at: place.z) / unit
-    }
-
     /// Shows her at a place.
     func show(_ frame: Frame, at place: Place, on ground: Ground) {
-        let feet = ground.point(of: place)
-        let scale = ground.scale(at: place.z)
-        let floor = ground.screen.height - feet.y  // layers count from the bottom
-        let tall = Self.height(at: place, on: ground)
         self.frame = frame
         CATransaction.begin()
         CATransaction.setDisableActions(true)
         body.contents = frame.surface
-        body.frame = CGRect(
-            x: feet.x - tall * Self.shape / 2, y: floor - tall * (1 - Self.soles),
-            width: tall * Self.shape, height: tall
-        )
-        shadow.frame = CGRect(x: feet.x, y: floor, width: 0, height: 0)
-            .insetBy(dx: -0.55 * scale, dy: -0.17 * scale)
+        body.frame = up(Picture.box(at: place, on: ground), on: ground)
+        shadow.frame = up(Picture.shadow(at: place, on: ground), on: ground)
         CATransaction.commit()
+    }
+
+    /// The same box, up from the lower left corner as layers count.
+    private func up(_ box: CGRect, on ground: Ground) -> CGRect {
+        CGRect(x: box.minX, y: ground.screen.height - box.maxY, width: box.width, height: box.height)
     }
 
     /// Lets go of the picture.
