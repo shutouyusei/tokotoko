@@ -6,10 +6,12 @@ Everything is built by Python inside Blender 5.2: no hand-made mesh files.
 BLENDER=/Applications/Blender.app/Contents/MacOS/Blender
 $BLENDER --background --factory-startup --python model/build.py -- build            # build/tokotoko.blend
 $BLENDER --background --factory-startup --python model/render.py -- build/views     # the same, plus pictures from every side
+$BLENDER --background --factory-startup --python model/frames.py -- build/frames    # the pictures that the app shows
 ```
 
 `render.py` also takes `--head` or `--body` (only these pictures), `--turn` (also 48 pictures of a full turn), `--poses`
 (only the poses in `rig/poses.py`, each from four sides), or `--motion` (only the frames of all motions, from three sides).
+`frames.py` also takes `PART/PARTS`: four runs side by side, `0/4` to `3/4`, took three minutes on an M4.
 Painted images are drawn as SVG and need `rsvg-convert`.
 
 | Where | What |

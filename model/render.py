@@ -87,20 +87,26 @@ def shoot_motion(cam: bpy.types.Object, out: Path) -> None:
     look("open")
 
 
+def studio(samples: int = 48) -> bpy.types.Object:
+    """Set the scene up for pictures with a clear background, and return the camera."""
+    s = bpy.context.scene
+    s.render.film_transparent, s.render.engine = True, "BLENDER_EEVEE"
+    s.view_settings.view_transform, s.eevee.taa_render_samples = "Standard", samples
+    data = bpy.data.cameras.new("cam")
+    data.type = "ORTHO"
+    cam = bpy.data.objects.new("cam", data)
+    s.collection.objects.link(cam)
+    s.camera = cam
+    return cam
+
+
 def main() -> None:
     """Build her and take the pictures that the command line asks for."""
     args = sys.argv[sys.argv.index("--") + 1 :]
     out = Path(args[0]).resolve()
     out.mkdir(parents=True, exist_ok=True)
     body = build(out)
-    s = bpy.context.scene
-    s.render.film_transparent, s.render.engine = True, "BLENDER_EEVEE"
-    s.view_settings.view_transform, s.eevee.taa_render_samples = "Standard", 48
-    data = bpy.data.cameras.new("cam")
-    data.type = "ORTHO"
-    cam = bpy.data.objects.new("cam", data)
-    s.collection.objects.link(cam)
-    s.camera = cam
+    cam = studio()
     if "--poses" in args:
         shoot_poses(cam, out)
         return
