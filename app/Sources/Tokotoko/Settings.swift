@@ -10,9 +10,9 @@ enum Presence: String, CaseIterable {
 
     var title: String {
         switch self {
-        case .timer: "タイマー"
-        case .always: "いつもいる"
-        case .never: "オフ"
+        case .timer: "Timer"
+        case .always: "Always"
+        case .never: "Off"
         }
     }
 }

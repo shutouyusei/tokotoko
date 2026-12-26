@@ -24,7 +24,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         } catch {
             Logger(subsystem: "Tokotoko", category: "start").error("cannot start: \(error)")
             let alert = NSAlert(error: error)
-            alert.messageText = "Tokotokoを始められませんでした"
+            alert.messageText = "Tokotoko could not start"
             alert.runModal()
             NSApp.terminate(nil)
         }
@@ -43,8 +43,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     /// A main menu that is never seen: it makes the usual keys work in the settings window.
     private func shortcuts() -> NSMenu {
         let list = NSMenu()
-        list.addItem(withTitle: "閉じる", action: #selector(NSWindow.performClose), keyEquivalent: "w")
-        list.addItem(withTitle: "終了", action: #selector(NSApplication.terminate), keyEquivalent: "q")
+        list.addItem(withTitle: "Close", action: #selector(NSWindow.performClose), keyEquivalent: "w")
+        list.addItem(
+            withTitle: "Quit Tokotoko", action: #selector(NSApplication.terminate), keyEquivalent: "q")
         let menu = NSMenu()
         menu.addItem(withTitle: "Tokotoko", action: nil, keyEquivalent: "").submenu = list
         return menu

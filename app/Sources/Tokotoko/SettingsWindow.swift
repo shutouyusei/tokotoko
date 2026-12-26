@@ -38,10 +38,10 @@ final class SettingsWindow: NSObject, NSWindowDelegate {
     private func make() -> NSWindow {
         let tabs = NSTabViewController()
         tabs.tabStyle = .toolbar
-        tabs.addTabViewItem(tab("タイマー", "timer", TimerPane(settings: settings)))
+        tabs.addTabViewItem(tab("Timer", "timer", TimerPane(settings: settings)))
         tabs.addTabViewItem(
-            tab("キャラ", "figure.stand", CharacterPane(settings: settings, portrait: portrait())))
-        tabs.addTabViewItem(tab("一般", "gearshape", GeneralPane()))
+            tab("Character", "figure.stand", CharacterPane(settings: settings, portrait: portrait())))
+        tabs.addTabViewItem(tab("General", "gearshape", GeneralPane()))
         let window = NSWindow(contentViewController: tabs)
         window.styleMask = [.titled, .closable]
         window.toolbarStyle = .preference

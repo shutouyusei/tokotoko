@@ -15,7 +15,7 @@ struct TimerPane: View {
     var body: some View {
         Form {
             Section {
-                Picker("出方", selection: $settings.presence) {
+                Picker("When she comes", selection: $settings.presence) {
                     ForEach(Presence.allCases, id: \.self) { Text($0.title) }
                 }
                 .pickerStyle(.segmented)
@@ -23,11 +23,13 @@ struct TimerPane: View {
                 Text(note).foregroundStyle(.secondary)
             }
             Section {
-                length("作業", $settings.work, in: 5...120, step: 5)
-                length("休憩", $settings.rest, in: 1...30, step: 1)
+                length("Work", $settings.work, in: 5...120, step: 5)
+                length("Break", $settings.rest, in: 1...30, step: 1)
             } footer: {
-                Text("休憩と同じ長さ以上、画面が消えていたら、休憩したとみなして数え直します。")
-                    .foregroundStyle(.secondary)
+                Text(
+                    "If the screen is off for as long as a break, that counts as one, and your work time starts over."
+                )
+                .foregroundStyle(.secondary)
             }
             .disabled(settings.presence != .timer)
         }
@@ -36,9 +38,9 @@ struct TimerPane: View {
 
     private var note: String {
         switch settings.presence {
-        case .timer: "作業中はいません。休憩の時間に来て、終わると帰ります。"
-        case .always: "作業中は遠くを歩いています。手が止まると、のぞきに来ます。"
-        case .never: "来ません。時間も数えません。"
+        case .timer: "She is away while you work, comes for your break, and goes home after it."
+        case .always: "She strolls in the distance while you work, and peeks in when your hands rest."
+        case .never: "She stays at home, and no time is counted."
         }
     }
 
@@ -47,7 +49,7 @@ struct TimerPane: View {
     ) -> some View {
         LabeledContent(title) {
             HStack {
-                Text("\(minutes.wrappedValue.formatted())分").monospacedDigit()
+                Text("\(minutes.wrappedValue.formatted()) min").monospacedDigit()
                 Stepper(title, value: minutes, in: range, step: step).labelsHidden()
             }
         }
@@ -73,18 +75,18 @@ struct CharacterPane: View {
                             .scaledToFit()
                             .frame(height: Self.tall * settings.size)
                     }
-                    Text("ミント").font(.headline)
+                    Text("Mint").font(.headline)
                 }
                 .frame(maxWidth: .infinity)
                 .frame(height: Self.tall * Self.sizes.upperBound + 24, alignment: .bottom)
             }
             Section {
                 Slider(value: $settings.size, in: Self.sizes) {
-                    Text("大きさ")
+                    Text("Size")
                 } minimumValueLabel: {
-                    Text("小")
+                    Text("Small")
                 } maximumValueLabel: {
-                    Text("大")
+                    Text("Large")
                 }
             }
         }
@@ -100,16 +102,16 @@ struct GeneralPane: View {
     var body: some View {
         Form {
             Section {
-                Toggle("ログイン時に自動で開く", isOn: opensAtLogin)
+                Toggle("Open at login", isOn: opensAtLogin)
                 if status == .requiresApproval {
-                    LabeledContent("システム設定での許可が必要です") {
-                        Button("開く") { SMAppService.openSystemSettingsLoginItems() }
+                    LabeledContent("This needs your permission in System Settings") {
+                        Button("Open") { SMAppService.openSystemSettingsLoginItems() }
                     }
                 }
                 if let fault { Text(fault).foregroundStyle(.red) }
             }
             Section {
-                LabeledContent("バージョン", value: version)
+                LabeledContent("Version", value: version)
             }
         }
         .pane()
@@ -133,7 +135,7 @@ struct GeneralPane: View {
             if isWanted { try SMAppService.mainApp.register() } else { try SMAppService.mainApp.unregister() }
             fault = nil
         } catch {
-            fault = "変えられませんでした: \(error.localizedDescription)"
+            fault = "This could not be changed: \(error.localizedDescription)"
         }
         status = SMAppService.mainApp.status
     }

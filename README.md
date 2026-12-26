@@ -50,7 +50,7 @@ keep typing.
 |---|---|
 | **Drag** | Puts her anywhere on the screen. She walks on from there |
 | **Double-click** | She sits down and stays, or gets up again |
-| **Walking figure in the menu bar** | Time left, a break right now, settings; while she is out also a wave, a peek and a seat |
+| **Walking figure in the menu bar** | Time left, *Take a Break Now*, settings; while she is out also *Wave*, *Come and Peek* and *Sit Down* |
 
 While her face is close to the screen she cannot be picked up: clicks go through her, so that you can go on working.
 
@@ -62,19 +62,9 @@ While her face is close to the screen she cannot be picked up: clicks go through
 
 | Setting | What she does |
 |---|---|
-| **Timer** (タイマー) | Comes for every break: after 25 minutes of work for 5 of rest. Work can be 5 to 120 minutes, rest 1 to 30 |
-| **Always** (いつもいる) | Strolls about in the distance while you work, and peeks in when your hands rest for two minutes. No break timer |
-| **Off** (オフ) | Stays at home |
-
-The menus are in Japanese for now. These are the ones you will need:
-
-| In the menu | Meaning |
-|---|---|
-| いま休憩する / 作業に戻る | Take a break now / Back to work |
-| 座らせる / 歩かせる (while she is out) | Sit down / Walk |
-| 手を振る / のぞきに来る (while she is out) | Wave / Come and peek |
-| 出方 | When she comes: timer, always, off |
-| 設定… / Tokotokoを終了 | Settings… / Quit |
+| **Timer** | Comes for every break: 5 minutes after 25 of work. Work can be 5 to 120 minutes long, a break 1 to 30 |
+| **Always** | Strolls about in the distance while you work, and peeks in when your hands rest for two minutes. No break timer |
+| **Off** | Stays at home |
 
 ## Install
 
@@ -84,7 +74,7 @@ The menus are in Japanese for now. These are the ones you will need:
 3. Go to **System Settings → Privacy & Security**, scroll down, and choose **Open Anyway**. This is needed only once.
 
 A walking figure appears in the menu bar, and Mint comes after 25 minutes.
-To meet her at once, choose **いま休憩する** (take a break now) in the menu.
+To meet her at once, choose **Take a Break Now** in the menu.
 
 ## Build it yourself
 

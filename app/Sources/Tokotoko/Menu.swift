@@ -28,25 +28,27 @@ final class Menu: NSObject, NSMenuDelegate {
         menu.removeAllItems()
         if settings.presence == .timer { addTimer(to: menu) }
         if companion.isOut {
-            add(companion.isSitting ? "歩かせる" : "座らせる", #selector(toggleSeat), to: menu)
-            add("手を振る", #selector(wave), to: menu)
-            add("のぞきに来る", #selector(peek), to: menu)
+            add(companion.isSitting ? "Walk" : "Sit Down", #selector(toggleSeat), to: menu)
+            add("Wave", #selector(wave), to: menu)
+            add("Come and Peek", #selector(peek), to: menu)
             menu.addItem(.separator())
         }
         addPresences(to: menu)
-        add("設定…", #selector(showSettings), to: menu, key: ",")
+        add("Settings…", #selector(showSettings), to: menu, key: ",")
         menu.addItem(.separator())
-        menu.addItem(withTitle: "Tokotokoを終了", action: #selector(NSApplication.terminate), keyEquivalent: "q")
+        menu.addItem(
+            withTitle: "Quit Tokotoko", action: #selector(NSApplication.terminate), keyEquivalent: "q")
     }
 
     private func addTimer(to menu: NSMenu) {
         let isResting = keeper.rhythm.isResting
         let minutes = Int((keeper.rhythm.left / 60).rounded(.up))
-        add(isResting ? "休憩中　あと\(minutes)分" : "次の休憩まで　あと\(minutes)分", nil, to: menu).isEnabled = false
+        add(isResting ? "On a break, \(minutes) min left" : "Next break in \(minutes) min", nil, to: menu)
+            .isEnabled = false
         if isResting {
-            add("作業に戻る", #selector(work), to: menu)
+            add("Back to Work", #selector(work), to: menu)
         } else {
-            add("いま休憩する", #selector(rest), to: menu)
+            add("Take a Break Now", #selector(rest), to: menu)
         }
         menu.addItem(.separator())
     }
@@ -58,7 +60,7 @@ final class Menu: NSObject, NSMenuDelegate {
             entry.representedObject = presence.rawValue
             entry.state = presence == settings.presence ? .on : .off
         }
-        menu.addItem(withTitle: "出方", action: nil, keyEquivalent: "").submenu = list
+        menu.addItem(withTitle: "When She Comes", action: nil, keyEquivalent: "").submenu = list
     }
 
     @discardableResult
