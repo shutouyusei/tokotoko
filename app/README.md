@@ -20,6 +20,7 @@ Needs macOS 14 and the Command Line Tools; Xcode is not needed.
 | – `Settings`, `Keeper` | What the user chose, and who sees to it: calls her and sends her home |
 | – `Companion` | Brings her onto the screen: runs the clock and draws her |
 | – `Stage`, `Figure`, `FrameStore` | The clear window and its mouse, her picture and shadow, the pictures in memory |
-| – `Menu` | The menu in the menu bar |
+| – `Menu` | The menu in the menu bar: what is wanted often |
+| – `SettingsWindow`, `SettingsPanes` | The settings; opening the app once more shows them as well |
 
 While she is away there is no window and no display clock, only a look at the time every five seconds.

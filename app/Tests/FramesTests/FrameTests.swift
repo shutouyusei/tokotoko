@@ -30,6 +30,13 @@ struct FrameTests {
         #expect(Array(first) == [0, 0, 255, 255])
     }
 
+    @Test func becomesAnImageWithTheSamePixels() throws {
+        let packed = try #require(try Frame.pack(sample(width: 602, height: 800), as: .large))
+        let frame = try #require(Frame(packed: packed))
+        let image = try #require(frame.image())
+        #expect(try Frame.pack(image, as: .large) == packed)
+    }
+
     @Test func refusesBrokenData() throws {
         let packed = try #require(try Frame.pack(sample(width: 60, height: 80), as: .large))
         #expect(Frame(packed: Data()) == nil)

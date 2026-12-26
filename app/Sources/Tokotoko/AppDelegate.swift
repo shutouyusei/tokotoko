@@ -6,6 +6,7 @@ import OSLog
 final class AppDelegate: NSObject, NSApplicationDelegate {
     private var companion: Companion?
     private var menu: Menu?
+    private var settingsWindow: SettingsWindow?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         do {
@@ -15,8 +16,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             let companion = try Companion(frames: resources.appendingPathComponent("frames"), on: screen)
             let settings = Settings()
             let keeper = Keeper(for: companion, settings: settings)
+            let window = SettingsWindow(settings: settings) { companion.portrait }
             self.companion = companion
-            menu = Menu(for: companion, kept: keeper, settings: settings)
+            settingsWindow = window
+            menu = Menu(for: companion, kept: keeper, settings: settings) { window.show() }
+            NSApp.mainMenu = shortcuts()
         } catch {
             Logger(subsystem: "Tokotoko", category: "start").error("cannot start: \(error)")
             let alert = NSAlert(error: error)
@@ -28,5 +32,21 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func applicationDidChangeScreenParameters(_ notification: Notification) {
         companion?.settle()
+    }
+
+    /// Opening the app once more shows the settings, also for those who do not find the menu bar item.
+    func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows: Bool) -> Bool {
+        settingsWindow?.show()
+        return false
+    }
+
+    /// A main menu that is never seen: it makes the usual keys work in the settings window.
+    private func shortcuts() -> NSMenu {
+        let list = NSMenu()
+        list.addItem(withTitle: "閉じる", action: #selector(NSWindow.performClose), keyEquivalent: "w")
+        list.addItem(withTitle: "終了", action: #selector(NSApplication.terminate), keyEquivalent: "q")
+        let menu = NSMenu()
+        menu.addItem(withTitle: "Tokotoko", action: nil, keyEquivalent: "").submenu = list
+        return menu
     }
 }

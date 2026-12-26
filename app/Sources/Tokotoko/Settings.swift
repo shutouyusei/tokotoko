@@ -7,6 +7,14 @@ enum Presence: String, CaseIterable {
     case timer
     case always
     case never
+
+    var title: String {
+        switch self {
+        case .timer: "タイマー"
+        case .always: "いつもいる"
+        case .never: "オフ"
+        }
+    }
 }
 
 /// What the user chose; it is kept between starts.

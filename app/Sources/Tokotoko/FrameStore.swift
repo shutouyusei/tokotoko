@@ -51,13 +51,18 @@ final class FrameStore: Sendable {
     func frame(_ picture: Picture, height: Double) -> Frame? {
         let key = Key(picture: picture, size: FrameSize(for: height))
         if let frame = ready.withLock({ $0.first { $0.key == key }?.frame }) { return frame }
-        let file = folder.appendingPathComponent(picture.file).appendingPathExtension(key.size.rawValue)
-        guard let packed = try? Data(contentsOf: file), let frame = Frame(packed: packed) else { return nil }
+        guard let frame = read(picture, as: key.size) else { return nil }
         ready.withLock { ready in
             ready.append((key, frame))
             ready.removeFirst(max(0, ready.count - Self.room))
         }
         return frame
+    }
+
+    /// Reads a picture without keeping it.
+    func read(_ picture: Picture, as size: FrameSize) -> Frame? {
+        let file = folder.appendingPathComponent(picture.file).appendingPathExtension(size.rawValue)
+        return (try? Data(contentsOf: file)).flatMap(Frame.init(packed:))
     }
 
     /// Forgets all pictures, also those that are still being made ready.

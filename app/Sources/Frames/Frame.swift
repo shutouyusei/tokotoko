@@ -92,6 +92,21 @@ public final class Frame: @unchecked Sendable {  // nothing changes once it is m
         return packed
     }
 
+    /// A copy of the picture for places that cannot show a surface.
+    public func image() -> CGImage? {
+        surface.lock(options: .readOnly, seed: nil)
+        let pixels = Data(bytes: surface.baseAddress, count: surface.bytesPerRow * surface.height)
+        surface.unlock(options: .readOnly, seed: nil)
+        guard
+            let space = CGColorSpace(name: CGColorSpace.sRGB),
+            let provider = CGDataProvider(data: pixels as CFData)
+        else { return nil }
+        return CGImage(
+            width: surface.width, height: surface.height, bitsPerComponent: 8, bitsPerPixel: 32,
+            bytesPerRow: surface.bytesPerRow, space: space, bitmapInfo: Self.layout, provider: provider,
+            decode: nil, shouldInterpolate: true, intent: .defaultIntent)
+    }
+
     /// How solid the picture is at a point; both run from 0 to 1, down from the upper left corner.
     public func opacity(x: Double, y: Double) -> Double {
         let (column, line) = (Int(x * Double(surface.width)), Int(y * Double(surface.height)))

@@ -1,4 +1,5 @@
 import AppKit
+import Frames
 import Life
 
 /// Lets her live on the main screen: runs the clock, tells her what goes on, and draws her.
@@ -21,7 +22,7 @@ final class Companion: NSObject, Visitor {
     /// Height above her feet where she is held, and how far to the side.
     private var grip = (part: 0.0, side: 0.0)
 
-    var size = 1.0 { didSet { settle() } }
+    var size = 1.0 { didSet { refit() } }
 
     init(frames: URL, on screen: NSScreen) throws {
         clips = try Clips(json: Data(contentsOf: frames.appendingPathComponent("clips.json")))
@@ -35,6 +36,11 @@ final class Companion: NSObject, Visitor {
     var isOut: Bool { stage != nil }
 
     var isSitting: Bool { walker.willSit }
+
+    /// A picture of her standing.
+    var portrait: CGImage? {
+        store.read(Picture(motion: .idle, turn: 0, frame: 0), as: .large)?.image()
+    }
 
     func toggleSeat() {
         if walker.willSit { walker.ask(nil) } else { walker.sit(on: ground) }
@@ -72,14 +78,19 @@ final class Companion: NSObject, Visitor {
         store.clear()
     }
 
-    /// Fits her to the main screen after a change; she keeps her place on it.
+    /// Fits everything to the main screen after it has changed.
     func settle() {
+        refit()
+        if isOut { raiseStage() }
+    }
+
+    /// Fits the ground to the screen and to her size; she keeps her place on the screen.
+    private func refit() {
         guard let screen = Senses.screen else { return }
         let old = ground
         ground = Ground(on: screen, size: size)
         walker.move(to: ground.place(matching: walker.place, on: old))
         if walker.willPeek { peek() }  // moving her took her goal away
-        if isOut { raiseStage() }
     }
 
     private func raiseStage() {
