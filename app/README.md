@@ -3,6 +3,9 @@
 ```sh
 app/make.sh   # builds build/Tokotoko.app from build/frames, which model/frames.py fills
 app/test.sh   # runs the tests
+
+# for a release, without the notes that Finder leaves on files
+ditto -c -k --norsrc --noextattr --keepParent build/Tokotoko.app build/Tokotoko.zip
 ```
 
 Needs macOS 14, the Command Line Tools and `rsvg-convert`; Xcode is not needed.

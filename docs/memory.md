@@ -5,7 +5,8 @@
 ## 今の状態（2026-12-26）
 
 - アプリは一旦完成。アイコン、正式なアプリID、初回のあいさつまで入った。気づいた点をその都度直す。次の作業は公開準備（[tasks.md](tasks.md)）
-- ブランチは `main` に未統合。リモートはまだない
+- https://github.com/shutouyusei/tokotoko で公開。公開前に履歴を書き換えたので、それより前のコミットIDは使えない
+- 新しい版は、`Info.plist` の版を上げ、`app/README.md` の手順でzipを作り、Releasesに置く
 
 ## 決めたこと
 

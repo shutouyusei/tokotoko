@@ -14,6 +14,7 @@ trap 'rm -rf "$work"' EXIT
 inside=$work/Tokotoko.app/Contents
 mkdir -p "$inside/MacOS" "$inside/Resources"
 cp "$here/.build/release/Tokotoko" "$inside/MacOS/"
+strip -S "$inside/MacOS/Tokotoko" # notes for debuggers, which name the folders of whoever builds it
 cp "$here/Info.plist" "$inside/"
 "$here/.build/release/PackFrames" "$frames" "$inside/Resources/frames"
 
