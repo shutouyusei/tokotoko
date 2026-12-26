@@ -4,8 +4,10 @@
 <dict>
     <key>CFBundleExecutable</key>
     <string>Tokotoko</string>
+    <key>CFBundleIconFile</key>
+    <string>Tokotoko</string>
     <key>CFBundleIdentifier</key>
-    <string>local.tokotoko.prototype</string>
+    <string>io.github.shutouyusei.tokotoko</string>
     <key>CFBundleName</key>
     <string>Tokotoko</string>
     <key>CFBundlePackageType</key>

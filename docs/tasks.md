@@ -12,6 +12,8 @@ GitHubのIssuesは使わない。
 - [x] 設定画面（W1〜W3、O4）
 - [x] 英語のREADME。デモ動画、初回の開き方、最初に何が起きるかを含む
 - [x] ライセンスの明記（D2）
+- [x] アプリのアイコンと、正式なアプリID（`io.github.shutouyusei.tokotoko`）
+- [x] 初めて開いたときの案内。ミントがすぐに来て手を振り、設定画面も開く（T7）
 
 ## 1. 設定画面の残り
 
@@ -19,7 +21,6 @@ GitHubのIssuesは使わない。
 
 ## 2. 公開準備
 
-- [ ] アプリのアイコンと、正式なアプリID（今は `local.tokotoko.prototype`）
 - [ ] 全画面表示、スリープからの復帰、本物のマウスでの確認（Q3、T6、O1）
 - [ ] gitの履歴から途中の比較画像を取り除く（約40MB）
 - [ ] GitHubにリポジトリを作り、Releasesにzipを置く（D1）。Issuesは切っておく。READMEのダウンロード先は、Releasesに置くまで開けない

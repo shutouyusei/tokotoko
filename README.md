@@ -73,8 +73,8 @@ While her face is close to the screen she cannot be picked up: clicks go through
 2. Open it. macOS will refuse the first time, because the app is not notarised by Apple.
 3. Go to **System Settings → Privacy & Security**, scroll down, and choose **Open Anyway**. This is needed only once.
 
-A walking figure appears in the menu bar, and Mint comes after 25 minutes.
-To meet her at once, choose **Take a Break Now** in the menu.
+The first time, Mint walks in at once, waves, and stays for about a minute, and the settings open. From then on she comes
+after every 25 minutes of work. Look for the walking figure in the menu bar: **Take a Break Now** brings her at any time.
 
 ## Build it yourself
 
@@ -114,8 +114,8 @@ that was drawn for them; [`docs/media/make.sh`](docs/media/make.sh) makes them.
 
 ## Licence
 
-- **Code**, all of `app/` and `model/`: [MIT](LICENSE).
-- **Mint**, which means her looks, the pictures and the 3D model that the code makes of her, and the images in `docs/`:
-  [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Use her and change her as you like, and say where she is from.
+- **Code** in `app/` and `model/`: [MIT](LICENSE).
+- **Mint**, which means her looks, the pictures and the 3D model that the code makes of her, and the images in `docs/` and
+  `app/icon/`: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Use her and change her as you like, and say where she is from.
 
 The first drawings of her were made with Google Gemini; the model follows them.

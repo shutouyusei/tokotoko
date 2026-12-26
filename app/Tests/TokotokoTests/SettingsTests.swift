@@ -45,6 +45,12 @@ struct SettingsTests {
         #expect(settings.rest == 5)
     }
 
+    @Test func startsForTheFirstTimeOnlyOnce() {
+        let store = emptyStore()
+        #expect(Settings(store: store).isFirstStart())
+        #expect(!Settings(store: store).isFirstStart())
+    }
+
     @Test func tellsWhenSomethingChanges() {
         let settings = Settings(store: emptyStore())
         var news = 0

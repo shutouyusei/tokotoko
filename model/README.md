@@ -11,6 +11,7 @@ $BLENDER --background --factory-startup --python model/frames.py -- build/frames
 
 `render.py` also takes `--head` or `--body` (only these pictures), `--turn` (also 48 pictures of a full turn), `--poses`
 (only the poses in `rig/poses.py`, each from four sides), or `--motion` (only the frames of all motions, from three sides).
+`icon.py` takes the face in the app's icon: `-- app/icon/face.png`.
 `frames.py` also takes `PART/PARTS`: four runs side by side, `0/4` to `3/4`, took three minutes on an M4.
 Painted images are drawn as SVG and need `rsvg-convert`.
 

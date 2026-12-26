@@ -5,7 +5,7 @@ app/make.sh   # builds build/Tokotoko.app from build/frames, which model/frames.
 app/test.sh   # runs the tests
 ```
 
-Needs macOS 14 and the Command Line Tools; Xcode is not needed.
+Needs macOS 14, the Command Line Tools and `rsvg-convert`; Xcode is not needed.
 
 | Part | What it does |
 |---|---|
@@ -13,10 +13,11 @@ Needs macOS 14 and the Command Line Tools; Xcode is not needed.
 | – `Ground` | A level floor in front, a slope behind it. Turns places into points on the screen and back |
 | – `Walker`, `Clip` | Her body: where she is, and how one motion leads to the next |
 | – `Picture` | Which pictures there are, and their files |
-| – `Mind` | Her will in three moods: keeping company, calling for a rest, and saying goodbye |
+| – `Mind` | Her will in four moods: introducing herself, keeping company, calling for a rest, and saying goodbye |
 | – `Rhythm` | Work and rest by turns |
 | `Sources/Frames/` | A picture and how it is packed: quick to unpack rather than small |
 | `Sources/PackFrames/` | Packs the pictures when the app is built |
+| `icon/` | The icon: a drawing with her face in it, which `model/icon.py` takes. The background colours are in `icon.svg` |
 | `Sources/Demo/` | Takes the pictures for the films of the main README; see `docs/media/make.sh` |
 | `Sources/Tokotoko/` | The app itself |
 | – `Settings`, `Keeper` | What the user chose, and who sees to it: calls her and sends her home |

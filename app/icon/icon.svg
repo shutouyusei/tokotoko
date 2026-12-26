@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <!-- app/make.sh turns this into the icon; face.png comes from model/icon.py. -->
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#93a9e6"/><stop offset="1" stop-color="#6f88d0"/></linearGradient>
+    <clipPath id="shape"><rect x="100" y="100" width="824" height="824" rx="186"/></clipPath>
+    <filter id="soft" x="-10%" y="-10%" width="120%" height="125%"><feDropShadow dx="0" dy="10" stdDeviation="10" flood-color="#000" flood-opacity=".28"/></filter>
+  </defs>
+  <rect x="100" y="100" width="824" height="824" rx="186" fill="#6f88d0" filter="url(#soft)"/>
+  <g clip-path="url(#shape)">
+    <rect x="100" y="100" width="824" height="824" fill="url(#sky)"/>
+    <circle cx="512" cy="560" r="352" fill="#fdeccb" opacity="1"/>
+    <image x="100" y="112" width="824" height="824" xlink:href="face.png"/>
+  </g>
+</svg>

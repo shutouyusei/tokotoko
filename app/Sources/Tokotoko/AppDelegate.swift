@@ -21,6 +21,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             settingsWindow = window
             menu = Menu(for: companion, kept: keeper, settings: settings) { window.show() }
             NSApp.mainMenu = shortcuts()
+            if settings.isFirstStart() {  // otherwise nothing would be seen until the first break
+                companion.come(in: .hello)
+                window.show()
+            }
         } catch {
             Logger(subsystem: "Tokotoko", category: "start").error("cannot start: \(error)")
             let alert = NSAlert(error: error)

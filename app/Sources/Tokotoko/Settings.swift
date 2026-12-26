@@ -24,7 +24,7 @@ enum Presence: String, CaseIterable {
 @Observable
 final class Settings {
     private enum Key: String {
-        case presence, work, rest, size
+        case presence, work, rest, size, hasStarted
     }
 
     var presence: Presence { didSet { keep(presence.rawValue, as: .presence) } }
@@ -48,6 +48,12 @@ final class Settings {
         work = number(.work, or: 25)
         rest = number(.rest, or: 5)
         size = number(.size, or: 1)
+    }
+
+    /// Whether the app has never been started here before; true only once.
+    func isFirstStart() -> Bool {
+        defer { store.set(true, forKey: Key.hasStarted.rawValue) }
+        return !store.bool(forKey: Key.hasStarted.rawValue)
     }
 
     private func keep(_ value: Any, as key: Key) {

@@ -21,6 +21,8 @@ public struct Mind: Sendable {
         case company
         /// She calls for a rest: close up at once, and again as long as someone goes on working.
         case call
+        /// She introduces herself: she waves in full view, stays for a little, and goes home.
+        case hello
         /// She waves and walks off the screen.
         case farewell
     }
@@ -34,6 +36,8 @@ public struct Mind: Sendable {
         /// While she calls, whoever used their hands so lately still works, and is called again after a while.
         public var busy = 10.0
         public var again = 60.0
+        /// How long she stays when she introduces herself.
+        public var visit = 60.0
 
         public init() {}
     }
@@ -45,6 +49,10 @@ public struct Mind: Sendable {
     /// Shortest and longest walk, in her units.
     private static let walk = 3.0...15.0
     private static let tries = 60
+    /// Where she introduces herself, as parts of the screen's width and of her ground: near, and beside its middle.
+    private static let podium = (side: 0.2, depth: 0.85)
+    /// So close to it, in her units, she has arrived.
+    private static let nearby = 1.5
 
     public private(set) var mood: Mood
     private let habits: Habits
@@ -56,6 +64,9 @@ public struct Mind: Sendable {
     private var hasPeeked = false
     /// She is on her way to peek of her own accord.
     private var isComing = false
+    private var hasGreeted = false
+    /// Seconds since she came to introduce herself.
+    private var stayed = 0.0
 
     public init(mood: Mood = .company, habits: Habits = Habits()) {
         self.mood = mood
@@ -93,6 +104,20 @@ public struct Mind: Sendable {
             spendTime(
                 walker: &walker, on: ground, pointer: nil,
                 peeks: !hasPeeked || isBusy && sincePeek >= habits.again)
+        case .hello:
+            stayed += 1 / Clips.rate
+            if stayed >= habits.visit { return turn(to: .farewell, &walker) }
+            if hasGreeted {
+                spendTime(walker: &walker, on: ground, pointer: surroundings.pointer, peeks: false)
+            } else if walker.isFree {
+                let podium = Self.podium(onTheLeft: walker.place.x < 0, of: ground)
+                if walker.place.distance(to: podium) < Self.nearby {
+                    (hasGreeted, rest) = (true, habits.rest.lowerBound)
+                    walker.ask(.wave)
+                } else {
+                    walker.ask(nil, at: podium)
+                }
+            }
         case .farewell:
             // Whoever seats her now still sees her off.
             guard walker.isFree || walker.motion == .seated && !walker.isHeld else { return }
@@ -128,6 +153,13 @@ public struct Mind: Sendable {
             rest = Double.random(in: habits.rest)
             walker.ask(nil, at: somewhere(from: walker.place, on: ground, awayFrom: pointer))
         }
+    }
+
+    /// Where she introduces herself; windows that open in the middle of the screen stay clear.
+    private static func podium(onTheLeft isLeft: Bool, of ground: Ground) -> Place {
+        let line = ground.backLine + (ground.frontLine - ground.backLine) * podium.depth
+        return ground.place(
+            at: CGPoint(x: ground.screen.width * (isLeft ? podium.side : 1 - podium.side), y: line))
     }
 
     /// Right in front of the screen.

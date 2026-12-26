@@ -176,6 +176,55 @@ struct MindTests {
         #expect(!ground.isOffScreen(walker.place))
     }
 
+    @Test(arguments: [true, false]) func introducesHerself(isLeft: Bool) throws {
+        var mind = Mind(mood: .hello)
+        var walker = Walker(at: ground.wings(onTheLeft: isLeft), clips: try sampleClips())
+        var waves: [(second: Double, x: Double)] = []
+        var frame = 0
+        while mind.mood == .hello || !ground.isOffScreen(walker.place), frame < 120 * 30 {
+            let was = walker.motion
+            mind.tick(&walker, on: ground, among: work)
+            walker.tick(on: ground)
+            if walker.motion == .wave, was != .wave {
+                waves.append((Double(frame) / 30, ground.point(of: walker.place).x))
+            }
+            #expect(walker.motion != .peek)
+            frame += 1
+        }
+        let first = try #require(waves.first)
+        #expect(first.second < 15)
+        #expect(isLeft ? (100...450).contains(first.x) : (1020...1370).contains(first.x))
+        #expect(waves.count >= 2)
+        #expect((60 * 30...105 * 30).contains(frame))
+    }
+
+    @Test(arguments: 1...10) func wavesInViewEvenWhenHerSizeChangesOnTheWay(second: Int) throws {
+        var mind = Mind(mood: .hello)
+        var walker = Walker(at: ground.wings(onTheLeft: true), clips: try sampleClips())
+        var frame = 0
+        while walker.motion != .wave, frame < 30 * 30 {
+            if frame == second * 30 { walker.move(to: walker.place) }  // she forgets her goal
+            mind.tick(&walker, on: ground, among: work)
+            walker.tick(on: ground)
+            frame += 1
+        }
+        #expect(walker.motion == .wave)
+        #expect((100...450).contains(ground.point(of: walker.place).x))
+    }
+
+    @Test func goesHomeAfterHelloEvenWhenSeated() throws {
+        var mind = Mind(mood: .hello)
+        var walker = Walker(at: ground.wings(onTheLeft: true), clips: try sampleClips())
+        for frame in 0..<120 * 30 {
+            if frame == 20 * 30 { walker.sit(on: ground) }
+            mind.tick(&walker, on: ground, among: work)
+            walker.tick(on: ground)
+            if frame == 55 * 30 { #expect(walker.motion == .seated) }
+        }
+        #expect(mind.mood == .farewell)
+        #expect(ground.isOffScreen(walker.place))
+    }
+
     @Test func leavesEvenWhenSeatedOnTheWayOut() throws {
         var mind = Mind()
         var walker = Walker(at: Place(x: 0, z: 14), clips: try sampleClips())
