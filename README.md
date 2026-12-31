@@ -43,7 +43,7 @@ keep typing.
 ## Pick her up
 
 <div align="center">
-<img src="docs/media/pick-up.webp" width="720" alt="The pointer picks Mint up, she dangles and paddles her feet, lands on a window, and sits down there">
+<img src="docs/media/pick-up.webp" width="720" alt="The pointer picks Mint up, she dangles with her eyes squeezed shut, lands on a window, and sits down there">
 </div>
 
 | | |

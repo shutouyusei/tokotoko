@@ -1,5 +1,6 @@
 """What she does in someone's hand: she hangs there and paddles her feet, and lands on them when she is let go."""
 
+from dataclasses import replace
 from functools import cache
 from math import cos, degrees, pi, radians, sin
 from typing import Dict
@@ -7,7 +8,7 @@ from typing import Dict
 from mathutils import Quaternion, Vector
 
 from motion.acts import _act, _arms, _loop, _soles, idle
-from motion.clip import Clip, State
+from motion.clip import Clip, Frame, State
 from motion.legs import quaternion
 from rig.bones import BONES
 from rig.pose import Turn
@@ -15,6 +16,11 @@ from rig.pose import Turn
 SECONDS = 1.6  # after which she hangs as before
 HELD = Vector((0, 0.01, 0.75))  # where she is held, from her hips: the rest of her swings below it
 STRETCH = 0.98  # share of the length of her leg to which she stretches it at most
+
+
+def _squeeze(frame: Frame) -> Frame:
+    """The same frame with her eyes squeezed shut."""
+    return replace(frame, eyes="tight")
 
 
 def _swing(t: float, times: int, late: float = 0.0, phase: float = 0.0) -> float:
@@ -42,7 +48,8 @@ def _foot(side: str, hips: Quaternion, move: Vector, thigh: float, knee: float) 
 
 @cache
 def dangle() -> Clip:
-    """She hangs like a kitten: she swings to and fro, her hands droop, and her feet paddle. The app lifts her up."""
+    """She hangs like a kitten: she swings to and fro, her hands droop, her eyes are squeezed shut, and her
+    feet paddle. The app lifts her up."""
 
     def state(t: float) -> State:
         hips = (6 + 3 * _swing(t, 2), 11 * _swing(t, 1), 5 * _swing(t, 1, 0.1))
@@ -65,11 +72,12 @@ def dangle() -> Clip:
             out |= _foot(side, turn, move, thigh, knee)
         return out
 
-    return _loop(SECONDS, 48, state, blinks=(0.5,))
+    clip = _loop(SECONDS, 48, state, blinks=())
+    return replace(clip, frames=tuple(map(_squeeze, clip.frames)))
 
 
 def land() -> Clip:
-    """Her feet touch the ground, her knees give way, and she stands up again."""
+    """Her feet touch the ground, her knees give way, and she opens her eyes and stands up again."""
     keys = [
         (
             0.0,
@@ -111,4 +119,5 @@ def land() -> Clip:
         ),
         (0.86, {}),
     ]
-    return _act(keys, 1.0, dangle(), idle(), blinks=(0.12,))
+    clip, blink = _act(keys, 1.0, dangle(), idle(), blinks=(0.12,)), 5  # frames until her eyes are closed as usual
+    return replace(clip, frames=(*map(_squeeze, clip.frames[:blink]), *clip.frames[blink:]))

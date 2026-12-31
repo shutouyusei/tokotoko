@@ -37,6 +37,7 @@ The normals for the shading turn with the bones as well, in the modifier `light`
 How she moves: `motion/acts.py`, `motion/held.py` (in someone's hand) and `motion/walk.py` say where her hips and feet are and how her upper body turns.
 `motion/legs.py` bends the legs to match, and stops with an error when a foot is out of reach. `motion/sway.py` lets her hair
 trail behind on springs. Every motion starts and ends standing at rest or seated as in `SEAT`, except the three parts of the
-walk, which follow each other. Her hair carries over from the motion before. `look()` in `head/` opens and closes her eyes; the drawings are in `head/eyes.py`.
+walk, which follow each other. Her hair carries over from the motion before. `look()` in `head/` opens and closes her eyes,
+and her mouth and brows go with them; the drawings are in `head/eyes.py` and `head/paint.py`.
 
 Colours of cloth and skin are `Swatch` values at the top of each file.
