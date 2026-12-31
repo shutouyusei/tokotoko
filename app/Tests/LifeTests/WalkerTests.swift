@@ -16,7 +16,7 @@ func sampleClips() throws -> Clips {
         "walk": moving(24, 0.862, loop: true),
         "walk_start": moving(10, 0.147), "walk_stop": moving(15, 0.286), "sit_down": still(55),
         "stand_up": still(55),
-        "dangle": still(24, loop: true), "land": still(31),
+        "dangle": still(48, loop: true), "land": still(31),
         "peek": still(121), "wave": still(91),
     ])
 }

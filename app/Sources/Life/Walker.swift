@@ -87,7 +87,7 @@ public struct Walker: Sendable {
         next?.goal = nil
     }
 
-    /// Lifts her to a place above the ground, where she kicks and flails.
+    /// Lifts her to a place above the ground, where she dangles and paddles her feet.
     ///
     /// Once she has landed she sits down again if she sat, and does what she was asked for, but does not peek.
     public mutating func hold(at place: Place, lift: Double = 0) {
