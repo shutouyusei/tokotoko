@@ -76,6 +76,8 @@ While her face is close to the screen she cannot be picked up: clicks go through
 The first time, Mint walks in at once, waves, and stays for about a minute, and the settings open. From then on she comes
 after every 25 minutes of work. Look for the walking figure in the menu bar: **Take a Break Now** brings her at any time.
 
+Tokotoko also opens at login from then on. To change that, switch off **Open at login** under **Settings → General**.
+
 ## Build it yourself
 
 Everything is made from the code in this repository, Mint included. You need the Command Line Tools,
