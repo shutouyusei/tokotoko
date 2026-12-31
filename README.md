@@ -102,7 +102,7 @@ the app, written in Swift, only picks the right picture and puts it in the right
 |---|---|
 | [`app/`](app/README.md) | The app: Swift, no dependencies |
 | [`model/`](model/README.md) | Mint: her model and her motions |
-| [`docs/design/`](docs/design/) | The drawings that Mint was modelled on (notes in Japanese) |
+| [`docs/design/`](docs/design/) | The drawings that Mint was modelled on |
 
 The films on this page are not screen recordings. They show the app's own pictures and movements on a desktop
 that was drawn for them; [`docs/media/make.sh`](docs/media/make.sh) makes them.
