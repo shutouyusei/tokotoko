@@ -1,12 +1,21 @@
 """How she calls for a rest right in front of the screen, besides peeking. All of it happens around her face: her legs are out of view."""
 
 from dataclasses import replace
-from math import pi, sin
+from math import cos, pi, radians, sin
 from typing import Callable, Optional, Sequence, Tuple
 
-from motion.acts import _act, _arms, _soles, idle
-from motion.clip import FPS, Clip, Frame, Mark, State
+import numpy as np
+from mathutils import Matrix, Quaternion, Vector
 
+from motion.acts import _act, _arms, _soles, idle
+from motion.clip import FPS, Clip, Frame, Mark, State, curve
+from motion.legs import quaternion, turn_of
+from motion.sway import places
+from rig.bones import BONES
+
+FIST = Vector((-0.74, 0, -0.67)), Vector((-0.67, 0, 0.74))  # where her right hand and its back point at rest
+FOREARM = (Vector(BONES["rightLowerArm"].tail) - Vector(BONES["rightLowerArm"].head)).normalized()
+TWIST = 68.0  # degrees her forearm turns round to bring the back of her hand forward; her wrist does the rest
 Show = Callable[[float], Optional[Mark]]  # the mark at a time, or None while it is not there
 
 
@@ -48,6 +57,23 @@ def _rise(start: float, seconds: float, mark: Mark, drift: float, out: float = 0
     return show
 
 
+def _to_glass(frame: Frame, tap: float, share: float) -> Frame:
+    """The same frame with the back of her right fist to the viewer.
+
+    Args:
+        tap: 0 with her fist upright, 1 when its back hits the glass.
+        share: How far she has turned her hand round, from 0 to 1.
+    """
+    tilt = radians(-4 + 48 * tap)  # of the fist towards the viewer
+    up, back = Vector((0.10, -sin(tilt), cos(tilt))).normalized(), Vector((0, -cos(tilt), -sin(tilt)))
+    axes = lambda u, b: Matrix((u, b, u.cross(b))).transposed()
+    wanted = (axes(up, back) @ axes(*FIST).transposed()).to_quaternion()
+    lower = quaternion(frame.pose["rightLowerArm"]) @ Quaternion(FOREARM, radians(TWIST * share))
+    fore = places({**frame.pose, "rightLowerArm": turn_of(lower)}, frame.hips)["rightLowerArm"][0]
+    hand = quaternion(frame.pose["rightHand"]).slerp(fore.inverted() @ wanted, share)
+    return replace(frame, pose={**frame.pose, "rightLowerArm": turn_of(lower), "rightHand": turn_of(hand)})
+
+
 def knock() -> Clip:
     """She knocks on the glass twice, tilts her head to listen, and knocks again; notes rise from her fist."""
 
@@ -61,9 +87,9 @@ def knock() -> Clip:
             "neck": (-6, tilt * 0.4, 0),
             "head": (-10 + 3 * tap, 3 + tilt, -2),
             "rightShoulder": (0, 10, 0),
-            "rightUpperArm": (-58 - 16 * tap, 24, 0),
-            "rightLowerArm": (-92 + 34 * tap, 4, 0),
-            "rightHand": (-16 + 34 * tap, 0, 0),
+            "rightUpperArm": (-64, 18 + 8 * tap, -20),
+            "rightLowerArm": (-100 + 14 * tap, 15 - 15 * tap, 0),
+            "rightHand": (0, 0, 0),  # see _to_glass()
             "leftUpperArm": (14, -6, 0),
             "leftLowerArm": (-16, 0, 0),
             **_soles(0),
@@ -89,14 +115,17 @@ def knock() -> Clip:
     ]
     clip = _act(keys, 3.4, idle(), idle(), blinks=(0.30, 1.50), smile=(2.45, 3.1))
     hits = (0.67, 0.92, 2.10, 2.35)
-    marks = [_burst(t, 0.20, Mark("hit", -0.47, 0.24, 0.36, 38)) for t in hits]
+    marks = [_burst(t, 0.20, Mark("hit", -0.46, 0.26, 0.56, 38)) for t in hits]
     marks += [  # the second of two takes a way farther out
         _rise(
-            t, 1.05, Mark(*(("note", -0.62), ("pair", -0.74))[i % 2], 0.36, 0.30), drift=0.04, out=(0.02, -0.24)[i % 2]
+            t, 1.05, Mark(*(("note", -0.70), ("pair", -0.84))[i % 2], 0.42, 0.30), drift=0.03, out=(0.04, -0.12)[i % 2]
         )
         for i, t in enumerate(hits)
     ]
-    frames = [replace(f, fists=10 <= i < 82) for i, f in enumerate(clip.frames)]
+    taps = [(0.55, 0, 1), *((t + d, tap, 1) for t in hits for d, tap in ((-0.12, 0), (0, 1), (0.13, 0)))]
+    turns = [(0.0, 0, 0), (0.25, 0, 0), *taps, (2.55, 0, 1), (2.85, 0, 0), (3.4, 0, 0)]
+    way = curve([t for t, *_ in turns], [(tap, share, 0) for _, tap, share in turns], np.arange(len(clip.frames)) / FPS)
+    frames = [replace(_to_glass(f, *way[i][:2]), fists=10 <= i < 82) for i, f in enumerate(clip.frames)]
     return replace(clip, frames=_marked(frames, marks))
 
 
