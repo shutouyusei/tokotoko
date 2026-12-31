@@ -79,7 +79,7 @@ While her face is close to the screen she cannot be picked up: clicks go through
 
 ## Install
 
-1. Download `Tokotoko.zip` from the [latest release](../../releases/latest) (about 330 MB: she is made of 971 pictures),
+1. Download `Tokotoko.zip` from the [latest release](../../releases/latest) (about 325 MB: she is made of 1250 pictures),
    unpack it, and move the app to your Applications folder.
 2. Open it. macOS will refuse the first time, because the app is not notarised by Apple.
 3. Go to **System Settings → Privacy & Security**, scroll down, and choose **Open Anyway**. This is needed only once.
@@ -96,7 +96,7 @@ Everything is made from the code in this repository, Mint included. You need the
 
 ```sh
 /Applications/Blender.app/Contents/MacOS/Blender --background --factory-startup \
-    --python model/frames.py -- build/frames   # draws her 971 pictures; this takes a while
+    --python model/frames.py -- build/frames   # draws her 1250 pictures; this takes a while
 app/make.sh                                    # makes build/Tokotoko.app
 open build/Tokotoko.app
 ```

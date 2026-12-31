@@ -13,7 +13,8 @@ from body import clench  # noqa: E402
 from build import build  # noqa: E402
 from core.materials import aim  # noqa: E402
 from head import look  # noqa: E402
-from motion import clips  # noqa: E402
+from marks import Marks  # noqa: E402
+from motion import Frame, clips  # noqa: E402
 from rig import POSES, SEATED, forward, stand, strike  # noqa: E402
 
 # name, azimuth, elevation, width, height, pixels per unit, axis x and crown y in pixels (same framing as the reference crops)
@@ -75,25 +76,30 @@ def shoot_poses(cam: bpy.types.Object, out: Path) -> None:
     strike(bones, {})
 
 
+def show(frame: Frame, marks: Marks) -> None:
+    """Put her into a frame of a motion, with all that is to be seen in it."""
+    strike(bpy.data.objects["bones"], frame.pose, frame.hips)
+    look(frame.eyes)
+    clench(frame.fists)
+    marks.show(frame.marks)
+
+
 def shoot_motion(cam: bpy.types.Object, out: Path) -> None:
     """Every frame of every motion from three sides, as azimuth_frame.png in a folder of its name."""
-    bones = bpy.data.objects["bones"]
+    marks = Marks(cam, out / "tex")
     for name, clip in clips().items():
         for i, f in enumerate(clip.frames):
-            strike(bones, f.pose, f.hips)
-            look(f.eyes)
-            clench(f.fists)
+            show(f, marks)
             for az in (0, 35, 90):
                 shoot(cam, out / name / f"{az}_{i:03d}.png", az, 8, 600, 800, 260, 0, -0.80)
-    strike(bones, {})
-    look("open")
-    clench(False)
+    show(Frame({}, (0, 0, 0)), marks)
 
 
 def studio(samples: int = 48) -> bpy.types.Object:
     """Set the scene up for pictures with a clear background, and return the camera."""
     s = bpy.context.scene
     s.render.film_transparent, s.render.engine = True, "BLENDER_EEVEE"
+    s.render.dither_intensity = 0.0  # noise that cannot be seen but makes the pictures twice as large
     s.view_settings.view_transform, s.eevee.taa_render_samples = "Standard", samples
     data = bpy.data.cameras.new("cam")
     data.type = "ORTHO"

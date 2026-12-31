@@ -49,5 +49,35 @@ struct FrameTests {
         #expect(FrameSize(for: 250) == .small)
         #expect(FrameSize(for: 400) == .small)
         #expect(FrameSize(for: 401) == .large)
+        #expect(FrameSize(for: 250, isCloseUp: true) == .large)
+        #expect(FrameSize.kept(isCloseUp: true) == [.large])
+        #expect(FrameSize.kept(isCloseUp: false) == [.small, .large])
+    }
+
+    /// Every step of a smooth run of colours stays within one of 255 of what it was.
+    @Test func changesNoColourByMoreThanOneStep() throws {
+        let (width, height) = (256, 4)
+        let pixels = (0..<width * height).flatMap { index -> [UInt8] in
+            let shade = UInt8(index % width)
+            return [shade, 255 - shade, shade / 2, 255]
+        }
+        let source = try #require(
+            CGImage(
+                width: width, height: height, bitsPerComponent: 8, bitsPerPixel: 32, bytesPerRow: width * 4,
+                space: CGColorSpace(name: CGColorSpace.sRGB)!,
+                bitmapInfo: CGBitmapInfo(
+                    rawValue: CGImageAlphaInfo.premultipliedFirst.rawValue
+                        | CGBitmapInfo.byteOrder32Little.rawValue),
+                provider: CGDataProvider(data: Data(pixels) as CFData)!, decode: nil,
+                shouldInterpolate: false, intent: .defaultIntent))
+        let packed = try #require(try Frame.pack(source, as: .large))
+        let frame = try #require(Frame(packed: packed))
+        for line in 0..<height {
+            for byte in 0..<width * 4 {
+                let now = frame.surface.baseAddress.load(
+                    fromByteOffset: line * frame.surface.bytesPerRow + byte, as: UInt8.self)
+                #expect(abs(Int(now) - Int(pixels[line * width * 4 + byte])) <= 1)
+            }
+        }
     }
 }

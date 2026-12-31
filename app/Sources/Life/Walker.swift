@@ -8,6 +8,17 @@ public struct Walker: Sendable {
 
         /// What she does right in front of the screen to be noticed.
         public static let nudges = [Act.peek, .knock, .beckon]
+
+        /// The motion that does it.
+        var motion: Motion {
+            switch self {
+            case .wave: .wave
+            case .peek: .peek
+            case .knock: .knock
+            case .beckon: .beckon
+            case .sit: .sitDown
+            }
+        }
     }
 
     private struct Request {
@@ -75,12 +86,7 @@ public struct Walker: Sendable {
 
     /// How she calls for attention now, if she does.
     public var nudging: Act? {
-        switch motion {
-        case .peek: .peek
-        case .knock: .knock
-        case .beckon: .beckon
-        default: nil
-        }
+        Act.nudges.first { $0.motion == motion }
     }
 
     /// She is in front of the screen and calls for attention.
@@ -173,15 +179,12 @@ public struct Walker: Sendable {
             isSitting = false
             begin(.idle)
             follow()
-        case .land:
-            begin(.idle)
-            follow()
         case .dangle:
             frame = 0
         case .idle, .seated:
             frame = 0
             follow()
-        case .wave, .peek, .knock, .beckon:
+        case .wave, .peek, .knock, .beckon, .land:
             begin(.idle)
             follow()
         }
@@ -236,13 +239,6 @@ public struct Walker: Sendable {
             begin(.walkStart)
             return
         }
-        switch request.act {
-        case .wave: begin(.wave)
-        case .peek: begin(.peek)
-        case .knock: begin(.knock)
-        case .beckon: begin(.beckon)
-        case .sit: begin(.sitDown)
-        case nil: break
-        }
+        if let act = request.act { begin(act.motion) }
     }
 }
