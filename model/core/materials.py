@@ -123,7 +123,10 @@ def toon(
     """Flat colour, or a painted image in its place, times a tint where 'sh' exceeds 0.5 or the light misses."""
     n = Nodes(name)
     dark = n.ramp(n.attribute("sh"), 0.485, 0.515)
-    colour = n.image(bpy.data.images.load(paint), "REPEAT")[0] if paint else base
+    colour = base
+    if paint:
+        colour = n.image(bpy.data.images.load(paint), "REPEAT")[0]
+        colour.node.name = "paint"
     shaded = n.mix(dark, "#ffffff", tint)
     if light:
         lit = n.ramp(n.facing("lamp", Vector(light).normalized()), threshold - 0.02, threshold + 0.02)

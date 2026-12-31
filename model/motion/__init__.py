@@ -2,7 +2,7 @@
 
 from typing import Dict
 
-from motion import acts, walk
+from motion import acts, held, walk
 from motion.clip import FPS, Clip, Frame
 
 __all__ = ["FPS", "Clip", "Frame", "clips"]
@@ -18,6 +18,8 @@ def clips() -> Dict[str, Clip]:
         "sit_down": acts.sit_down(),
         "seated": acts.seated(),
         "stand_up": acts.stand_up(),
+        "dangle": held.dangle(),
+        "land": held.land(),
         "peek": acts.peek(),
         "wave": acts.wave(),
     }

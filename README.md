@@ -43,12 +43,12 @@ keep typing.
 ## Pick her up
 
 <div align="center">
-<img src="docs/media/pick-up.webp" width="720" alt="The pointer picks Mint up, puts her on a window, and she sits down there">
+<img src="docs/media/pick-up.webp" width="720" alt="The pointer picks Mint up, she dangles with her eyes squeezed shut, lands on a window, and sits down there">
 </div>
 
 | | |
 |---|---|
-| **Drag** | Puts her anywhere on the screen. She walks on from there |
+| **Drag** | Lifts her off the ground, where she dangles like a kitten and paddles her feet. Let go, and she lands on her feet and walks on from there |
 | **Double-click** | She sits down and stays, or gets up again |
 | **Walking figure in the menu bar** | Time left, *Take a Break Now*, settings; while she is out also *Wave*, *Come and Peek* and *Sit Down* |
 

@@ -15,6 +15,7 @@ Needs macOS 14, the Command Line Tools and `rsvg-convert`; Xcode is not needed.
 | `Sources/Life/` | Her life without a screen or a clock, so that it can be tested |
 | – `Ground` | A level floor in front, a slope behind it. Turns places into points on the screen and back |
 | – `Walker`, `Clip` | Her body: where she is, and how one motion leads to the next |
+| – `Hand` | Someone's hand that lifts her: keeps the same part of her under the pointer |
 | – `Picture` | Which pictures there are, and their files |
 | – `Mind` | Her will in four moods: introducing herself, keeping company, calling for a rest, and saying goodbye |
 | – `Rhythm` | Work and rest by turns |

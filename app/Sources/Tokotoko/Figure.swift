@@ -23,13 +23,14 @@ final class Figure {
         layer.addSublayer(body)
     }
 
-    /// Shows her at a place.
-    func show(_ frame: Frame, at place: Place, on ground: Ground) {
+    /// Shows her where she is; her shadow stays on the ground.
+    func show(_ frame: Frame, of walker: Walker, on ground: Ground) {
+        let place = walker.place
         self.frame = frame
         CATransaction.begin()
         CATransaction.setDisableActions(true)
         body.contents = frame.surface
-        body.frame = up(Picture.box(at: place, on: ground), on: ground)
+        body.frame = up(Picture.box(at: place, lift: walker.lift, on: ground), on: ground)
         shadow.frame = up(Picture.shadow(at: place, on: ground), on: ground)
         CATransaction.commit()
     }
