@@ -130,7 +130,7 @@ def knock() -> Clip:
 
 
 def beckon() -> Clip:
-    """She throws both arms up and waves them, bouncing on her toes; notes rise from her hands."""
+    """She throws both arms up and waves them, laughing and bouncing on her toes; notes rise from her hands."""
 
     def up(swing: float, bounce: float = 0.0) -> State:
         """Both hands up beside her head, swinging to the same side."""
@@ -169,4 +169,5 @@ def beckon() -> Clip:
         _rise(0.75 + 0.40 * i, 1.0, Mark(("pair", "note")[i % 2], side * 0.72, 0.62, 0.28), drift=side * 0.08)
         for i, side in enumerate((1, -1, 1, -1))
     ]
-    return replace(clip, frames=_marked(clip.frames, marks))
+    frames = [replace(f, eyes="laugh") if f.eyes == "smile" else f for f in clip.frames]
+    return replace(clip, frames=_marked(frames, marks))

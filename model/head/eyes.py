@@ -1,9 +1,9 @@
-"""Draws her eyes, as SVG: open, half closed for a blink, closed, closed with a smile, and squeezed shut.
+"""Draws her eyes, as SVG: open, half closed for a blink, closed, closed with a smile or a laugh, and squeezed shut.
 
 An eye is drawn in pixels of the close-up sheet (2048 per unit) with its origin at the centre of the iris; x grows outward.
 """
 
-EYES = ("open", "half", "closed", "smile", "tight")
+EYES = ("open", "half", "closed", "smile", "laugh", "tight")
 
 LASH = (
     "M-184 -112 Q-166 -146 -142 -166 L-160 -168 Q-138 -196 -112 -204 L-124 -212 Q-80 -240 -14 -240 Q96 -238 178 -158 Q208 -150 252 -112 Q238 -106 218 -110"
@@ -26,7 +26,7 @@ def eye(sign: int, look: str) -> str:
             f'<g {m}><path d="{TIGHT}" fill="none" stroke="#4a221b" stroke-width="36" stroke-linecap="round"'
             ' stroke-linejoin="round"/></g>'
         )
-    if look in ("closed", "smile"):
+    if look in ("closed", "smile", "laugh"):
         crease = "M-120 -8 Q-20 34 96 18" if look == "closed" else "M-96 -128 Q0 -166 104 -138"
         return (
             f'<g {m}><path d="{CLOSED if look == "closed" else SMILE}" fill="url(#lash)"/>'
