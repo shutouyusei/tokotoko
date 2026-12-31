@@ -4,3 +4,6 @@ temp/
 __pycache__/
 .ruff_cache/
 /build/
+# notes for the developer only
+/docs/private/
+/docs/superpowers/
