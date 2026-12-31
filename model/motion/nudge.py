@@ -1,14 +1,58 @@
 """How she calls for a rest right in front of the screen, besides peeking. All of it happens around her face: her legs are out of view."""
 
+from dataclasses import replace
+from math import pi, sin
+from typing import Callable, Optional, Sequence, Tuple
+
 from motion.acts import _act, _arms, _soles, idle
-from motion.clip import Clip, State
+from motion.clip import FPS, Clip, Frame, Mark, State
+
+Show = Callable[[float], Optional[Mark]]  # the mark at a time, or None while it is not there
+
+
+def _marked(frames: Sequence[Frame], shows: Sequence[Show]) -> Tuple[Frame, ...]:
+    """The same frames with the marks that are to be seen in each."""
+    return tuple(
+        replace(f, marks=tuple(mark for mark in (show(i / FPS) for show in shows) if mark))
+        for i, f in enumerate(frames)
+    )
+
+
+def _burst(start: float, seconds: float, mark: Mark) -> Show:
+    """A mark that jumps out in its place and is gone."""
+
+    def show(t: float) -> Optional[Mark]:
+        q = (t - start) / seconds
+        return replace(mark, size=mark.size * (0.7 + 0.3 * min(1.0, 2 * q))) if 0 <= q < 1 else None
+
+    return show
+
+
+def _rise(start: float, seconds: float, mark: Mark, drift: float, out: float = 0.0) -> Show:
+    """A mark that pops up, floats upward and out to a side, swaying by its drift, and shrinks away."""
+
+    def show(t: float) -> Optional[Mark]:
+        q = (t - start) / seconds
+        if not 0 <= q < 1:
+            return None
+        size = min(1.0, 0.4 + 4 * q) * min(1.0, 5 * (1 - q))
+        sway = sin(2 * pi * q)
+        return replace(
+            mark,
+            x=mark.x + out * q + drift * sway,
+            y=mark.y + 0.62 * (1 - (1 - q) ** 1.3),
+            size=max(0.02, mark.size * size),
+            turn=14 * sway,
+        )
+
+    return show
 
 
 def knock() -> Clip:
-    """She pats the glass twice with her open hand, tilts her head to listen, and pats again."""
+    """She knocks on the glass twice, tilts her head to listen, and knocks again; notes rise from her fist."""
 
     def ready(tap: float, tilt: float = 0.0) -> State:
-        """Her right hand beside her face; tap is how far it has come forward."""
+        """Her right fist beside her face; tap is how far it has come forward."""
         return {
             "move": (0.0, 0.06 - 0.04 * tap, -0.012 - 0.018 * tap),
             "hips": (8 + 2 * tap, 0, 0),
@@ -43,11 +87,21 @@ def knock() -> Clip:
         (2.90, {"move": (0, 0, -0.012), "head": (2, 0, 0), "rightUpperArm": (6, -3, 0), **_soles(0)}),
         (3.12, {}),
     ]
-    return _act(keys, 3.4, idle(), idle(), blinks=(0.30, 1.50), smile=(2.45, 3.1))
+    clip = _act(keys, 3.4, idle(), idle(), blinks=(0.30, 1.50), smile=(2.45, 3.1))
+    hits = (0.67, 0.92, 2.10, 2.35)
+    marks = [_burst(t, 0.20, Mark("hit", -0.47, 0.24, 0.36, 38)) for t in hits]
+    marks += [  # the second of two takes a way farther out
+        _rise(
+            t, 1.05, Mark(*(("note", -0.62), ("pair", -0.74))[i % 2], 0.36, 0.30), drift=0.04, out=(0.02, -0.24)[i % 2]
+        )
+        for i, t in enumerate(hits)
+    ]
+    frames = [replace(f, fists=10 <= i < 82) for i, f in enumerate(clip.frames)]
+    return replace(clip, frames=_marked(frames, marks))
 
 
 def beckon() -> Clip:
-    """She throws both arms up and waves them, bouncing on her toes."""
+    """She throws both arms up and waves them, bouncing on her toes; notes rise from her hands."""
 
     def up(swing: float, bounce: float = 0.0) -> State:
         """Both hands up beside her head, swinging to the same side."""
@@ -76,4 +130,14 @@ def beckon() -> Clip:
         (2.72, {"move": (0, 0, -0.014), "head": (3, 0, 0), **_arms((5, -4, 0)), **_soles(0)}),
         (2.98, {}),
     ]
-    return _act(keys, 3.2, idle(), idle(), blinks=(0.30,), smile=(0.85, 2.3))
+    clip = _act(keys, 3.2, idle(), idle(), blinks=(0.30,), smile=(0.85, 2.3))
+    marks = [
+        _burst(0.60 + 0.44 * i, 0.30, Mark("swish", side * 0.90, 0.42, 0.34, side * 12, side < 0))
+        for i in range(4)
+        for side in (-1, 1)
+    ]
+    marks += [
+        _rise(0.75 + 0.40 * i, 1.0, Mark(("pair", "note")[i % 2], side * 0.72, 0.62, 0.28), drift=side * 0.08)
+        for i, side in enumerate((1, -1, 1, -1))
+    ]
+    return replace(clip, frames=_marked(clip.frames, marks))

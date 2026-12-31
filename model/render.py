@@ -9,6 +9,7 @@ import bpy
 from mathutils import Vector
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from body import clench  # noqa: E402
 from build import build  # noqa: E402
 from core.materials import aim  # noqa: E402
 from head import look  # noqa: E402
@@ -81,10 +82,12 @@ def shoot_motion(cam: bpy.types.Object, out: Path) -> None:
         for i, f in enumerate(clip.frames):
             strike(bones, f.pose, f.hips)
             look(f.eyes)
+            clench(f.fists)
             for az in (0, 35, 90):
                 shoot(cam, out / name / f"{az}_{i:03d}.png", az, 8, 600, 800, 260, 0, -0.80)
     strike(bones, {})
     look("open")
+    clench(False)
 
 
 def studio(samples: int = 48) -> bpy.types.Object:

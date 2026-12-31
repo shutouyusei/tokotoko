@@ -113,6 +113,43 @@ def hands() -> None:
         part(f"finger{i}", *rod(*finger), SKIN, BROWN, 0.0050, both=True)
 
 
+def fists() -> None:
+    """The same hands clenched: the fingers go straight down from the knuckles, and the thumb lies across them."""
+    wrist, ahead, down = Vector((0.522, 0, -1.196)), Vector((0.74, 0, -0.67)), Vector((-0.67, 0, -0.74))
+    at = lambda along, y, under: wrist + ahead * along + Vector((0, y, 0)) + down * under
+    V, F, N = fused(
+        [
+            capsule(at(0.022, 0.104, 0.004), at(0.046, 0.104, 0.008), 0.042, 0.042, 0.95, 1.35),
+            capsule(Vector((0.500, 0.100, -1.145)), Vector((0.545, 0.105, -1.195)), 0.040, 0.038, 0.9, 1.15),
+        ],
+        0.0042,
+        6,
+        0.08,
+    )
+    cuff = wrist + Vector((0, 0.1, 0))
+    part(
+        "fist", V, F, SKIN, BROWN, 0.0058, sh=lambda p: 0.5 + 25 * (0.018 - (p - cuff).dot(ahead)), normals=N, both=True
+    )
+    for i, y in enumerate((0.060, 0.090, 0.120, 0.148)):
+        low = 0.044 - 0.004 * abs(i - 1)
+        part(
+            f"knuckle{i}",
+            *capsule(at(0.078, y, -0.022), at(0.074, y, low), 0.0205, 0.0185),
+            SKIN,
+            BROWN,
+            0.0050,
+            both=True,
+        )
+    part(
+        "fist_thumb",
+        *capsule(at(0.030, 0.050, 0.020), at(0.084, 0.082, 0.060), 0.0190, 0.0165),
+        SKIN,
+        BROWN,
+        0.0050,
+        both=True,
+    )
+
+
 def legs() -> None:
     """Legs up into the overalls, with socks down into the shoes."""
     knee = lambda p: (

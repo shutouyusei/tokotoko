@@ -14,8 +14,10 @@ from typing import Tuple
 import bpy
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from body import clench  # noqa: E402
 from build import build  # noqa: E402
 from head import look  # noqa: E402
+from marks import Marks  # noqa: E402
 from motion import clips  # noqa: E402
 from render import shoot, studio  # noqa: E402
 from rig import strike  # noqa: E402
@@ -44,11 +46,15 @@ def main() -> None:
     out.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory() as model:
         build(Path(model))
-    cam, bones, motions, taken = studio(samples=24), bpy.data.objects["bones"], clips(), 0
+        cam = studio(samples=24)
+        marks = Marks(cam, Path(model))
+    bones, motions, taken = bpy.data.objects["bones"], clips(), 0
     frames = [(name, i, frame) for name, clip in motions.items() for i, frame in enumerate(clip.frames)]
     for name, i, frame in frames[part::parts]:
         strike(bones, frame.pose, frame.hips)
         look(frame.eyes)
+        clench(frame.fists)
+        marks.show(frame.marks)
         zoom = CLOSE if name in NEAR else 1
         width, height = (round(side * zoom) for side in SIZE)
         for side in sides(name):

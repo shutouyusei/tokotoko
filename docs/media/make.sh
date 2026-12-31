@@ -46,6 +46,6 @@ turn=$(awk 'BEGIN { for (i = 0; i < 96; i += 2) printf "walk/%g_%03d ", int(i / 
     sprite wave 420x770+90+0 $(motion wave 91)
     sprite sit 420x770+90+0 $(motion seated 120)
     sprite peek 700x1283+150+0 $(motion peek 121)
-    sprite knock 860x760+70+0 $(motion knock 103)
-    sprite beckon 860x760+70+0 $(motion beckon 97)
+    sprite knock 1000x760+0+0 $(motion knock 103)
+    sprite beckon 1000x760+0+0 $(motion beckon 97)
 }

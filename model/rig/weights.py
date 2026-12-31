@@ -34,7 +34,10 @@ CHEST = (
 TROUSERS = ("short", "turnup", "turnup_top", "turnup_low")
 SLEEVE = ("sleeve", "badge", "badge_edge", "armhole0", "armhole1")
 CUFF = ("cuff", "cuff_top", "cuff_low")
-HANDS = ("hand", "finger0", "finger1", "finger2", "finger3")
+HANDS = (
+    *("hand", "finger0", "finger1", "finger2", "finger3"),
+    *("fist", "fist_thumb", "knuckle0", "knuckle1", "knuckle2", "knuckle3"),
+)
 LEG = (
     *("leg", "sock", "sock_top", "shoe", "shoe_top", "sole", "sole_top", "heel", "toe", "toe_edge", "tongue"),
     *("lace0", "lace1", "lace2", "knot", "bow-1", "bow1", "tail-1", "tail1"),

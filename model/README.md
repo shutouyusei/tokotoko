@@ -21,6 +21,7 @@ Painted images are drawn as SVG and need `rsvg-convert`.
 | `head/` | skull and face, hair, hair clip, ears, and what is painted on them |
 | `body/` | legs and hands, shoes, overalls, hoodie |
 | `rig/` | bones, which bones move which part, poses |
+| `marks.py` | notes and lines that are drawn beside her, as in a comic |
 | `motion/` | her motions, 30 frames in a second: standing, walking, sitting, waving, and what she does close to the screen (`nudge.py`) |
 
 How it stays light: every part is computed on a fine grid, and only the rows and columns that its shape, paint and shadows
