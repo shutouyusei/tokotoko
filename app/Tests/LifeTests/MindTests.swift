@@ -25,10 +25,10 @@ struct MindTests {
         var peeks = 0
         func live(_ seconds: Int, quiet: Double) {
             for _ in 0..<seconds * 30 {
-                let was = walker.motion
+                let was = walker.isNudging
                 mind.tick(&walker, on: ground, among: Surroundings(quiet: quiet, pointer: .zero))
                 walker.tick(on: ground)
-                if walker.motion == .peek, was != .peek { peeks += 1 }
+                if walker.isNudging, !was { peeks += 1 }
             }
         }
         live(60, quiet: 0)
@@ -48,7 +48,7 @@ struct MindTests {
             let quiet = frame < seconds * 15 ? 200.0 : 0
             mind.tick(&walker, on: ground, among: Surroundings(quiet: quiet, pointer: work.pointer))
             walker.tick(on: ground)
-            #expect(walker.motion != .peek)
+            #expect(!walker.isNudging)
         }
         #expect(walker.place.z > ground.front)
     }
@@ -95,17 +95,17 @@ struct MindTests {
         #expect(walker.place == Place(x: 0, z: 14))
     }
 
-    /// Lets her call for a rest and returns the seconds at which she peeks.
+    /// Lets her call for a rest and returns the seconds at which she is close up and asks for it.
     private func call(minutes: Int, quiet: Double, onTheLeft isLeft: Bool) throws -> [Double] {
         var mind = Mind(mood: .call)
         var walker = Walker(at: ground.wings(onTheLeft: isLeft), clips: try sampleClips())
         #expect(ground.isOffScreen(walker.place))
         var peeks: [Double] = []
         for frame in 0..<minutes * 60 * 30 {
-            let was = walker.motion
+            let was = walker.isNudging
             mind.tick(&walker, on: ground, among: Surroundings(quiet: quiet, pointer: work.pointer))
             walker.tick(on: ground)
-            if walker.motion == .peek, was != .peek { peeks.append(Double(frame) / 30) }
+            if walker.isNudging, !was { peeks.append(Double(frame) / 30) }
         }
         return peeks
     }
@@ -119,6 +119,50 @@ struct MindTests {
 
     @Test func callsOnceWhenSomeoneRests() throws {
         #expect(try call(minutes: 5, quiet: 30, onTheLeft: true).count == 1)
+    }
+
+    @Test func callsInEveryWayAndNeverTheSameTwiceInARow() throws {
+        var mind = Mind(mood: .call)
+        var walker = Walker(at: ground.wings(onTheLeft: true), clips: try sampleClips())
+        var ways: [Motion] = []
+        for _ in 0..<40 * 60 * 30 {
+            let was = walker.isNudging
+            mind.tick(&walker, on: ground, among: work)
+            walker.tick(on: ground)
+            if walker.isNudging, !was { ways.append(walker.motion) }
+        }
+        #expect(ways.count > 20)
+        #expect(Set(ways) == [.peek, .knock, .beckon])
+        #expect(zip(ways, ways.dropFirst()).allSatisfy { $0 != $1 })
+    }
+
+    @Test func countsOnlyWhatWasSeen() throws {
+        for _ in 0..<20 {
+            var mind = Mind(mood: .call, lastNudge: .peek)
+            var walker = Walker(at: Place(x: 0, z: 14), clips: try sampleClips())
+            for _ in 0..<10 {
+                mind.tick(&walker, on: ground, among: work)
+                walker.tick(on: ground)
+            }
+            #expect(walker.nudge != nil)
+            #expect(mind.lastNudge == .peek)  // she is still on her way
+        }
+    }
+
+    @Test func remembersHowSheCalledOnHerLastVisit() throws {
+        var last: Walker.Act?
+        for _ in 0..<30 {
+            var mind = Mind(mood: .call, lastNudge: last)
+            var walker = Walker(at: Place(x: 0, z: 14), clips: try sampleClips())
+            while !walker.isNudging {
+                mind.tick(&walker, on: ground, among: work)
+                walker.tick(on: ground)
+            }
+            mind.tick(&walker, on: ground, among: work)
+            #expect(mind.lastNudge == walker.nudging)
+            #expect(mind.lastNudge != last)
+            last = mind.lastNudge
+        }
     }
 
     @Test(arguments: 0..<40) func saysGoodbyeWhateverSheDoes(moment: Int) throws {
@@ -162,7 +206,7 @@ struct MindTests {
         }
         _ = live(seconds * 15) { ground.isOffScreen(walker.place) }
         mind.turn(to: .call, &walker)
-        #expect(live(60 * 30) { walker.motion == .peek } < 28 * 30)
+        #expect(live(60 * 30) { walker.isNudging } < 28 * 30)
     }
 
     @Test(arguments: [true, false]) func doesNotWaitWhereNobodySeesHer(isLeft: Bool) throws {
@@ -188,7 +232,7 @@ struct MindTests {
             if walker.motion == .wave, was != .wave {
                 waves.append((Double(frame) / 30, ground.point(of: walker.place).x))
             }
-            #expect(walker.motion != .peek)
+            #expect(!walker.isNudging)
             frame += 1
         }
         let first = try #require(waves.first)

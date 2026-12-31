@@ -18,6 +18,18 @@ Key = Tuple[float, State]  # seconds, state
 
 
 @dataclass(frozen=True)
+class Mark:
+    """A drawing beside her, from marks.py; it faces the viewer."""
+
+    name: str
+    x: float  # units from the middle of the picture, to the right and up
+    y: float
+    size: float = 0.3  # length of its edge
+    turn: float = 0.0  # degrees, anticlockwise
+    flip: bool = False
+
+
+@dataclass(frozen=True)
 class Frame:
     """All that is needed to draw her once."""
 
@@ -25,6 +37,8 @@ class Frame:
     hips: Move
     eyes: str = "open"
     ahead: float = 0.0  # units she has moved ahead since the frame before
+    fists: bool = False
+    marks: Tuple[Mark, ...] = ()
 
 
 @dataclass(frozen=True)

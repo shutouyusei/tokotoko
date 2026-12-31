@@ -60,7 +60,7 @@ final class Companion: NSObject, Visitor {
         if isOut {
             mind.turn(to: mood, &walker)
         } else {
-            mind = Mind(mood: mood)
+            mind = Mind(mood: mood, lastNudge: mind.lastNudge)
             walker = Walker(at: ground.wings(onTheLeft: Bool.random()), clips: clips)
             raiseStage()
         }
@@ -90,7 +90,8 @@ final class Companion: NSObject, Visitor {
         let old = ground
         ground = Ground(on: screen, size: size)
         walker.move(to: ground.place(matching: walker.place, on: old))
-        if walker.willPeek { peek() }  // moving her took her goal away
+        // Moving her took her goal away.
+        if let nudge = walker.nudge { walker.ask(nudge, at: Mind.closeUp(on: ground)) }
     }
 
     private func raiseStage() {

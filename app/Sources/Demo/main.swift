@@ -33,16 +33,16 @@ func visit() throws {
     let side = Film.screen.width / 2 / ground.scale(at: depth) + 0.35
     var her = Walker(at: Place(x: side, z: depth), clips: clips)
     var mind = Mind(mood: .call)
-    var hasPeeked = false
+    var hasCalled = false
     for frame in 0..<900 {
         mind.tick(&her, on: ground, among: work)
         her.tick(on: ground)
-        if her.motion == .peek { hasPeeked = true } else if hasPeeked { break }
+        if her.isNudging { hasCalled = true } else if hasCalled { break }
         guard frame.isMultiple(of: Film.every) else { continue }
-        if !hasPeeked, frame < 150 { letters += frame % 3 == 0 ? 3 : 1 }
+        if !hasCalled, frame < 150 { letters += frame % 3 == 0 ? 3 : 1 }
         try film.shoot(
             her, on: ground, letters: letters, clock: "10:25",
-            caption: hasPeeked
+            caption: hasCalled
                 ? "Time to stand up!" : frame < 30 ? "You have been working for 25 minutes." : "She walks in…"
         )
     }

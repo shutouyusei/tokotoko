@@ -3,6 +3,8 @@ import Foundation
 /// The motions, by the names the model gives them.
 public enum Motion: String, CaseIterable, Sendable {
     case idle, walk, seated, peek, wave
+    /// Two more ways to call for a rest, right in front of the screen.
+    case knock, beckon
     case walkStart = "walk_start"
     case walkStop = "walk_stop"
     case sitDown = "sit_down"

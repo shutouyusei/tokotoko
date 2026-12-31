@@ -15,18 +15,23 @@ def _f(x: float, z: float) -> str:
 
 
 def _mouth(look: str) -> str:
-    """A smile, or a mouth that wails while her eyes are squeezed shut."""
+    """A smile, a laugh that shows her teeth, or a mouth that wails while her eyes are squeezed shut."""
     line = 'fill="none" stroke="#6b2f28" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"'
-    if look != "tight":
+    if look == "laugh":
+        lips, tongue = "M-92 -34 Q0 -12 92 -34 C92 28 48 66 0 66 C-48 66 -92 28 -92 -34 Z", 58
+        teeth = '<path d="M-100 -50 L100 -50 L92 -14 Q0 8 -92 -14 Z" fill="#fff"/>'
+    elif look == "tight":
+        lips, tongue = "M-70 40 C-78 -4 -40 -34 0 -34 C40 -34 78 -4 70 40 Q34 22 0 24 Q-34 22 -70 40 Z", 30
+        teeth = ""
+    else:
         return (
             f'<path d="M{_f(-0.078, -0.339)} Q{_f(-0.050, -0.365)} {_f(-0.012, -0.369)}" {line}/>'
             f'<path d="M{_f(0.012, -0.369)} Q{_f(0.050, -0.365)} {_f(0.078, -0.339)}" {line}/>'
         )
-    lips = "M-70 40 C-78 -4 -40 -34 0 -34 C40 -34 78 -4 70 40 Q34 22 0 24 Q-34 22 -70 40 Z"
     return (
         f'<clipPath id="lips"><path d="{lips}"/></clipPath><g transform="translate({_f(0, -0.352)})">'
-        f'<path d="{lips}" fill="#d9706a"/><g clip-path="url(#lips)"><ellipse cy="30" rx="58" ry="34" fill="#f5a69b"/></g>'
-        f'<path d="{lips}" {line}/></g>'
+        f'<path d="{lips}" fill="#d9706a"/><g clip-path="url(#lips)">'
+        f'<ellipse cy="{tongue}" rx="58" ry="34" fill="#f5a69b"/>{teeth}</g><path d="{lips}" {line}/></g>'
     )
 
 

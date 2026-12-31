@@ -18,6 +18,7 @@ func sampleClips() throws -> Clips {
         "stand_up": still(55),
         "dangle": still(48, loop: true), "land": still(31),
         "peek": still(121), "wave": still(91),
+        "knock": still(103), "beckon": still(97),
     ])
 }
 
@@ -69,10 +70,25 @@ struct WalkerTests {
         #expect((0.5..<0.95).contains(ground.gain(at: ground.front + 1)))
     }
 
-    @Test mutating func peeksWhenSheArrives() {
-        walker.ask(.peek, at: Place(x: 0, z: ground.peek))
-        #expect(run() == [.walkStart, .walk, .walkStop, .peek, .idle])
+    @Test(arguments: [(Walker.Act.peek, Motion.peek), (.knock, .knock), (.beckon, .beckon)])
+    mutating func callsForAttentionWhenSheArrives(act: Walker.Act, motion: Motion) {
+        walker.ask(act, at: Place(x: 0, z: ground.peek))
+        #expect(walker.nudge == act)
+        #expect(run() == [.walkStart, .walk, .walkStop, motion, .idle])
         #expect(walker.place.distance(to: Place(x: 0, z: ground.peek)) < 1.5)
+    }
+
+    @Test(arguments: Walker.Act.nudges)
+    mutating func doesNotCallFromADistanceAfterTurningBack(act: Walker.Act) {
+        walker.ask(act, at: Place(x: 0, z: ground.peek))
+        for _ in 0..<40 { walker.tick(on: ground) }
+        walker.ask(nil, at: Place(x: 6, z: 20))
+        walker.hold(at: Place(x: 1, z: 12))
+        walker.release()
+        for _ in 0..<60 {
+            walker.tick(on: ground)
+            #expect(!walker.isNudging)
+        }
     }
 
     @Test mutating func sitsAfterTheStepSheIsIn() {
@@ -149,8 +165,9 @@ struct WalkerTests {
         #expect(walker.motion == .seated)
     }
 
-    @Test mutating func wavesAfterADragButDoesNotPeek() {
-        for (act, motion) in [(Walker.Act.wave, Motion.wave), (.peek, .idle)] {
+    @Test mutating func wavesAfterADragButDoesNotCallForAttention() {
+        let cases = [(Walker.Act.wave, Motion.wave)] + Walker.Act.nudges.map { ($0, .idle) }
+        for (act, motion) in cases {
             walker.ask(act, at: Place(x: 4, z: 20))
             for _ in 0..<40 { walker.tick(on: ground) }
             walker.hold(at: Place(x: 1, z: 12))
@@ -229,14 +246,14 @@ struct WalkerTests {
     }
 
     @Test mutating func knowsThatItWasGoingToPeek() {
-        #expect(!walker.willPeek)
+        #expect(walker.nudge == nil)
         walker.ask(.peek, at: Place(x: 0, z: ground.peek))
         for _ in 0..<60 { walker.tick(on: ground) }
         walker.move(to: Place(x: 0, z: 14))
-        #expect(walker.willPeek)
+        #expect(walker.nudge == .peek)
         walker.ask(.peek, at: Place(x: 0, z: ground.peek))
         #expect(run().contains(.peek))
-        #expect(!walker.willPeek)
+        #expect(walker.nudge == nil)
         #expect(walker.place.distance(to: Place(x: 0, z: ground.peek)) < 1.5)
     }
 

@@ -58,17 +58,21 @@ public struct Mind: Sendable {
     private let habits: Habits
     /// Seconds she still stands about before she walks on.
     private var rest = 0.0
-    /// Seconds since she last peeked, or set off to.
-    private var sincePeek = 0.0
+    /// Seconds since she last called for attention, or set off to.
+    private var sinceNudge = 0.0
+    /// How she did it; the next time she does something else.
+    public private(set) var lastNudge: Walker.Act?
     private var cute: Double
-    private var hasPeeked = false
-    /// She is on her way to peek of her own accord.
+    private var hasNudged = false
+    /// She is on her way to the screen of her own accord.
     private var isComing = false
     private var hasGreeted = false
     /// Seconds since she came to introduce herself.
     private var stayed = 0.0
 
-    public init(mood: Mood = .company, habits: Habits = Habits()) {
+    /// - Parameter lastNudge: How she called for attention on her last visit.
+    public init(mood: Mood = .company, habits: Habits = Habits(), lastNudge: Walker.Act? = nil) {
+        self.lastNudge = lastNudge
         self.mood = mood
         self.habits = habits
         cute = Double.random(in: habits.cute)
@@ -82,7 +86,7 @@ public struct Mind: Sendable {
             rest = 0
         }
         self.mood = mood
-        (hasPeeked, isComing) = (false, false)
+        (hasNudged, isComing) = (false, false)
         if mood == .farewell { walker.ask(.wave) }
     }
 
@@ -91,24 +95,25 @@ public struct Mind: Sendable {
         _ walker: inout Walker, on ground: Ground, among surroundings: Surroundings
     ) {
         cute -= 1 / Clips.rate
-        sincePeek = walker.motion == .peek ? 0 : sincePeek + 1 / Clips.rate
+        sinceNudge = walker.isNudging ? 0 : sinceNudge + 1 / Clips.rate
+        lastNudge = walker.nudging ?? lastNudge
         switch mood {
         case .company:
             let pauses = surroundings.quiet >= habits.pause
             if !pauses { goBackToTheDistance(walker: &walker, on: ground, among: surroundings) }
             spendTime(
                 walker: &walker, on: ground, pointer: pauses ? nil : surroundings.pointer,
-                peeks: pauses && !hasPeeked)
+                nudges: pauses && !hasNudged)
         case .call:
             let isBusy = surroundings.quiet < habits.busy
             spendTime(
                 walker: &walker, on: ground, pointer: nil,
-                peeks: !hasPeeked || isBusy && sincePeek >= habits.again)
+                nudges: !hasNudged || isBusy && sinceNudge >= habits.again)
         case .hello:
             stayed += 1 / Clips.rate
             if stayed >= habits.visit { return turn(to: .farewell, &walker) }
             if hasGreeted {
-                spendTime(walker: &walker, on: ground, pointer: surroundings.pointer, peeks: false)
+                spendTime(walker: &walker, on: ground, pointer: surroundings.pointer, nudges: false)
             } else if walker.isFree {
                 let podium = Self.podium(onTheLeft: walker.place.x < 0, of: ground)
                 if walker.place.distance(to: podium) < Self.nearby {
@@ -129,23 +134,24 @@ public struct Mind: Sendable {
     private mutating func goBackToTheDistance(
         walker: inout Walker, on ground: Ground, among surroundings: Surroundings
     ) {
-        if isComing, !walker.isFree, !walker.isHeld, !walker.willSit, walker.motion != .peek {
+        if isComing, !walker.isFree, !walker.isHeld, !walker.willSit, !walker.isNudging {
             walker.ask(nil, at: somewhere(from: walker.place, on: ground, awayFrom: surroundings.pointer))
         }
-        (hasPeeked, isComing) = (false, false)
+        (hasNudged, isComing) = (false, false)
     }
 
-    /// Peeks, waves or walks about when she has nothing to do.
+    /// Calls for attention, waves or walks about when she has nothing to do.
     ///
     /// - Parameter pointer: What to keep away from while someone works.
     private mutating func spendTime(
-        walker: inout Walker, on ground: Ground, pointer: CGPoint?, peeks: Bool
+        walker: inout Walker, on ground: Ground, pointer: CGPoint?, nudges: Bool
     ) {
         guard walker.isFree, !walker.willSit else { return }
         rest -= 1 / Clips.rate
-        if peeks {
-            (hasPeeked, isComing, sincePeek) = (true, true, 0)
-            walker.ask(.peek, at: Self.closeUp(on: ground))
+        if nudges {
+            (hasNudged, isComing, sinceNudge) = (true, true, 0)
+            let nudge = Walker.Act.nudges.filter { $0 != lastNudge }.randomElement() ?? .peek
+            walker.ask(nudge, at: Self.closeUp(on: ground))
         } else if cute <= 0, !ground.isCloseUp(walker.place) {
             cute = Double.random(in: habits.cute)
             walker.ask(.wave)
