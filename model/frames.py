@@ -11,21 +11,16 @@ import tempfile
 from pathlib import Path
 from typing import Tuple
 
-import bpy
-
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from body import clench  # noqa: E402
 from build import build  # noqa: E402
-from head import look  # noqa: E402
 from marks import Marks  # noqa: E402
 from motion import clips  # noqa: E402
-from render import shoot, studio  # noqa: E402
-from rig import strike  # noqa: E402
+from render import shoot, show, studio  # noqa: E402
 
 DIRECTIONS = 16  # sides from which the walk is seen; everything else is seen from the front
 ELEVATION, MIDDLE = 8, -0.80
 SIZE, UNIT = (600, 800), 260  # of a picture and of one of her units, in pixels
-NEAR = ("peek", "knock", "beckon")  # what she does right in front of the screen
+NEAR = ("peek", "knock", "beckon")  # what she does right in front of the screen: Act.nudges in the app
 CLOSE = 5 / 3  # is shown larger than anything else, and is taken so much larger
 
 logger = logging.getLogger("tokotoko")
@@ -48,13 +43,10 @@ def main() -> None:
         build(Path(model))
         cam = studio(samples=24)
         marks = Marks(cam, Path(model))
-    bones, motions, taken = bpy.data.objects["bones"], clips(), 0
+    motions, taken = clips(), 0
     frames = [(name, i, frame) for name, clip in motions.items() for i, frame in enumerate(clip.frames)]
     for name, i, frame in frames[part::parts]:
-        strike(bones, frame.pose, frame.hips)
-        look(frame.eyes)
-        clench(frame.fists)
-        marks.show(frame.marks)
+        show(frame, marks)
         zoom = CLOSE if name in NEAR else 1
         width, height = (round(side * zoom) for side in SIZE)
         for side in sides(name):

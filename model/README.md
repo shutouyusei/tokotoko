@@ -22,7 +22,7 @@ Painted images are drawn as SVG and need `rsvg-convert`.
 | `body/` | legs and hands, shoes, overalls, hoodie |
 | `rig/` | bones, which bones move which part, poses |
 | `marks.py` | notes and lines that are drawn beside her, as in a comic |
-| `motion/` | her motions, 30 frames in a second: standing, walking, sitting, waving, and what she does close to the screen (`nudge.py`) |
+| `motion/` | her motions, 30 frames in a second: standing, walking, sitting, waving, and what she does close to the screen (`nudge.py`); `parts.py` and `effects.py` are what they are put together from |
 
 How it stays light: every part is computed on a fine grid, and only the rows and columns that its shape, paint and shadows
 need are kept. The shading still uses the normals of the fine surface. `TOLERANCE` in `core/grid.py` sets how far the light

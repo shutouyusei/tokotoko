@@ -119,10 +119,8 @@ def fists() -> None:
     """The same hands clenched: a smooth back that widens to the knuckles, behind which the fingers fold down."""
     wrist, ahead, down = Vector((0.522, 0.104, -1.196)), Vector((0.74, 0, -0.67)), Vector((-0.67, 0, -0.74))
     at = lambda along, y, under: wrist + (ahead * along + Vector((0, y, 0)) + down * under) * 1.12
-    back = [
-        capsule(at(0.012, 0.55 * y, 0.004), at(0.074 - 9 * (y + 0.008) ** 2, y, -0.008), 0.034, 0.0255)
-        for y in KNUCKLES
-    ]
+    arch = lambda y: 9 * (y + 0.008) ** 2  # the outer knuckles lie farther back
+    back = [capsule(at(0.012, 0.55 * y, 0.004), at(0.074 - arch(y), y, -0.008), 0.034, 0.0255) for y in KNUCKLES]
     arm = capsule(Vector((0.490, 0.103, -1.150)), at(0.012, 0, 0.004), 0.042, 0.043, 0.95, 1.1)
     V, F, N = fused([*back, arm], 0.0042, 8, 0.10)
     part(
@@ -138,10 +136,10 @@ def fists() -> None:
     )
     skin = BVHTree.FromPolygons(V, F)
     for i, y in enumerate((KNUCKLES[k] + KNUCKLES[k + 1]) / 2 for k in range(3)):  # short lines between the knuckles
-        spots = [at(along - 9 * (y + 0.008) ** 2, y, 0) for along in (0.090, 0.082, 0.073, 0.064)]
-        line = [skin.ray_cast(p - down * 0.1, down)[0] for p in spots]
+        spots = [at(along - arch(y), y, 0) for along in (0.090, 0.082, 0.073, 0.064)]
+        line = [skin.ray_cast(p - down * 0.1, down)[0] - down * 0.001 for p in spots]
         for s, tag in sides(True):
-            path = [(s * p.x, p.y, p.z) for p in (q - down * 0.001 for q in line)]
+            path = [(s * p.x, p.y, p.z) for p in line]
             ribbon(
                 f"crease{i}{tag}",
                 path,
@@ -154,7 +152,7 @@ def fists() -> None:
                 6,
             )
     for i, y in enumerate(KNUCKLES):
-        along = 0.074 - 9 * (y + 0.008) ** 2
+        along = 0.074 - arch(y)
         finger = capsule(at(along, y, 0.006), at(along - 0.006, 0.94 * y, 0.046), 0.0225, 0.0200)
         part(f"knuckle{i}", *finger, SKIN, BROWN, 0.0046, both=True)
     thumb = capsule(at(0.024, -0.056, 0.014), at(0.056, -0.044, 0.060), 0.0225, 0.0185)

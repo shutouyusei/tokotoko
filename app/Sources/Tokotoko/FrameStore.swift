@@ -23,7 +23,7 @@ final class FrameStore: Sendable {
 
     /// The picture for a height in pixels, read now if it was not made ready before.
     func frame(_ picture: Picture, height: Double) -> Frame? {
-        let key = Key(picture: picture, size: FrameSize(for: height))
+        let key = Key(picture: picture, size: FrameSize(for: height, isCloseUp: picture.motion.isCloseUp))
         if let frame = ready.withLock({ $0.first { $0.key == key }?.frame }) { return frame }
         guard let frame = read(picture, as: key.size) else { return nil }
         ready.withLock { ready in

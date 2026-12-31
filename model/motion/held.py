@@ -7,9 +7,10 @@ from typing import Dict
 
 from mathutils import Quaternion, Vector
 
-from motion.acts import _act, _arms, _loop, _soles, idle
+from motion.acts import idle
 from motion.clip import Clip, Frame, State
 from motion.legs import quaternion
+from motion.parts import act, arms, loop, soles
 from rig.bones import BONES
 from rig.pose import Turn
 
@@ -72,7 +73,7 @@ def dangle() -> Clip:
             out |= _foot(side, turn, move, thigh, knee)
         return out
 
-    clip = _loop(SECONDS, 48, state, blinks=())
+    clip = loop(SECONDS, 48, state, blinks=())
     return replace(clip, frames=tuple(map(_squeeze, clip.frames)))
 
 
@@ -87,8 +88,8 @@ def land() -> Clip:
                 "head": (4, 0, 0),
                 "leftShoulder": (0, -10, 0),
                 "rightShoulder": (0, 10, 0),
-                **_arms((-32, -42, 0), (-48, 6, 0)),
-                **_soles(10),
+                **arms((-32, -42, 0), (-48, 6, 0)),
+                **soles(10),
             },
         ),
         (
@@ -99,8 +100,8 @@ def land() -> Clip:
                 "spine": (9, 0, 0),
                 "chest": (4, 0, 0),
                 "head": (-8, 0, 0),
-                **_arms((22, -34, 0), (-14, 0, 0)),
-                **_soles(0),
+                **arms((22, -34, 0), (-14, 0, 0)),
+                **soles(0),
             },
         ),
         (
@@ -110,14 +111,14 @@ def land() -> Clip:
                 "hips": (15, 0, 0),
                 "spine": (8, 0, 0),
                 "head": (-9, 0, 0),
-                **_arms((16, -28, 0)),
+                **arms((16, -28, 0)),
             },
         ),
         (
             0.60,
-            {"move": (0, -0.008, 0.012), "chest": (-4, 0, 0), "head": (-2, 0, 0), **_arms((-5, -10, 0)), **_soles(7)},
+            {"move": (0, -0.008, 0.012), "chest": (-4, 0, 0), "head": (-2, 0, 0), **arms((-5, -10, 0)), **soles(7)},
         ),
         (0.86, {}),
     ]
-    clip, blink = _act(keys, 1.0, dangle(), idle(), blinks=(0.12,)), 5  # frames until her eyes are closed as usual
+    clip, blink = act(keys, 1.0, dangle(), idle(), blinks=(0.12,)), 5  # frames until her eyes are closed as usual
     return replace(clip, frames=(*map(_squeeze, clip.frames[:blink]), *clip.frames[blink:]))

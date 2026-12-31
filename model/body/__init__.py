@@ -34,5 +34,6 @@ def build_body(tex: Path) -> None:
 def clench(fists: bool) -> None:
     """Show her hands as fists, or open."""
     for o in bpy.data.objects:
-        if o.name.split("_")[0] in ("hands", "fists"):
-            o.hide_render = (o.name.split("_")[0] == "fists") != fists
+        kind = o.name.split("_")[0]  # their lines are objects of their own
+        if kind in ("hands", "fists"):
+            o.hide_render = (kind == "fists") != fists

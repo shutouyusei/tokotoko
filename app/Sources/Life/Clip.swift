@@ -11,6 +11,11 @@ public enum Motion: String, CaseIterable, Sendable {
     case standUp = "stand_up"
     /// In the air, in someone's hand, and back on her feet.
     case dangle, land
+
+    /// Whether she does it only right in front of the screen, where she is always drawn large.
+    public var isCloseUp: Bool {
+        Walker.Act.nudges.contains { $0.motion == self }
+    }
 }
 
 /// One motion: what the model says about its frames.

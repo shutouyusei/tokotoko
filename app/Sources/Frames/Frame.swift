@@ -3,7 +3,7 @@ import CoreGraphics
 import Foundation
 import IOSurface
 
-/// The two sizes in which every picture is kept.
+/// The sizes in which a picture can be kept.
 public enum FrameSize: String, CaseIterable, Sendable {
     /// 400 pixels high.
     case small
@@ -12,9 +12,14 @@ public enum FrameSize: String, CaseIterable, Sendable {
 
     public static let smallHeight = 400
 
+    /// The sizes in which a picture is there; one that is only seen close up is never drawn small.
+    public static func kept(isCloseUp: Bool) -> [FrameSize] {
+        isCloseUp ? [.large] : allCases
+    }
+
     /// The size that is sharp enough for a height in pixels.
-    public init(for height: Double) {
-        self = height <= Double(Self.smallHeight) ? .small : .large
+    public init(for height: Double, isCloseUp: Bool = false) {
+        self = !isCloseUp && height <= Double(Self.smallHeight) ? .small : .large
     }
 }
 
@@ -83,6 +88,7 @@ public final class Frame: @unchecked Sendable {  // nothing changes once it is m
         context.interpolationQuality = .high
         context.draw(picture, in: CGRect(x: 0, y: 0, width: width, height: height))
         guard let data = context.data else { return nil }
+        even(out: data.assumingMemoryBound(to: UInt8.self), width: width, height: height)
         var packed = Data()
         for number in [width, height] {
             withUnsafeBytes(of: UInt32(number).littleEndian) { packed.append(contentsOf: $0) }
@@ -90,6 +96,24 @@ public final class Frame: @unchecked Sendable {  // nothing changes once it is m
         let pixels = NSData(bytes: data, length: width * height * 4)
         packed.append(try pixels.compressed(using: .lzfse) as Data)
         return packed
+    }
+
+    /// Gives a pixel the colour of the one before it or above it where they differ by one step of 255 at most.
+    /// Nobody sees that, but equal pixels pack better. It is always the first colour that counts, so nothing adds up.
+    private static func even(out pixels: UnsafeMutablePointer<UInt8>, width: Int, height: Int) {
+        let row = width * 4
+        for offset in stride(from: 0, to: row * height, by: 4) where pixels[offset + alpha] > 0 {
+            let before = offset % row > 0 ? offset - 4 : nil
+            let above = offset >= row ? offset - row : nil
+            for other in [before, above].compactMap({ $0 }) {
+                let isNear = (0..<alpha).allSatisfy {
+                    abs(Int(pixels[other + $0]) - Int(pixels[offset + $0])) <= 1
+                }
+                guard isNear, pixels[other + alpha] == pixels[offset + alpha] else { continue }
+                for part in 0..<alpha { pixels[offset + part] = pixels[other + part] }
+                break
+            }
+        }
     }
 
     /// A copy of the picture for places that cannot show a surface.
