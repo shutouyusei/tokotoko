@@ -41,7 +41,7 @@ final class SettingsWindow: NSObject, NSWindowDelegate {
         tabs.addTabViewItem(tab("Timer", "timer", TimerPane(settings: settings)))
         tabs.addTabViewItem(
             tab("Character", "figure.stand", CharacterPane(settings: settings, portrait: portrait())))
-        tabs.addTabViewItem(tab("General", "gearshape", GeneralPane()))
+        tabs.addTabViewItem(tab("General", "gearshape", GeneralPane(settings: settings)))
         let window = NSWindow(contentViewController: tabs)
         window.styleMask = [.titled, .closable]
         window.toolbarStyle = .preference

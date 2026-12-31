@@ -24,6 +24,7 @@ Needs macOS 14, the Command Line Tools and `rsvg-convert`; Xcode is not needed.
 | `Sources/Demo/` | Takes the pictures for the films of the main README; see `docs/media/make.sh` |
 | `Sources/Tokotoko/` | The app itself |
 | – `Settings`, `Keeper` | What the user chose, and who sees to it: calls her and sends her home |
+| – `LoginItem` | Has the app open at login, from the first start on |
 | – `Companion` | Brings her onto the screen: runs the clock and draws her |
 | – `Stage`, `Figure`, `FrameStore` | The clear window and its mouse, her picture and shadow, the pictures in memory |
 | – `Menu` | The menu in the menu bar: what is wanted often |
