@@ -36,7 +36,7 @@ SLEEVE = ("sleeve", "badge", "badge_edge", "armhole0", "armhole1")
 CUFF = ("cuff", "cuff_top", "cuff_low")
 HANDS = (
     *("hand", "finger0", "finger1", "finger2", "finger3"),
-    *("fist", "fist_thumb", "knuckle0", "knuckle1", "knuckle2", "knuckle3"),
+    *("fist", "fist_thumb", "knuckle0", "knuckle1", "knuckle2", "knuckle3", "crease0", "crease1", "crease2"),
 )
 LEG = (
     *("leg", "sock", "sock_top", "shoe", "shoe_top", "sole", "sole_top", "heel", "toe", "toe_edge", "tongue"),
