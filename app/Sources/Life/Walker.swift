@@ -4,7 +4,10 @@ import Foundation
 public struct Walker: Sendable {
     /// What she can be asked to do at the end of a walk or where she stands.
     public enum Act: Sendable {
-        case wave, peek, sit
+        case wave, peek, knock, beckon, sit
+
+        /// What she does right in front of the screen to be noticed.
+        public static let nudges = [Act.peek, .knock, .beckon]
     }
 
     private struct Request {
@@ -59,9 +62,24 @@ public struct Walker: Sendable {
         if motion == .idle || motion == .seated { follow() }
     }
 
-    /// She is going to peek, and has not begun to.
-    public var willPeek: Bool {
-        (next == nil ? after : next?.act) == .peek
+    /// How she is going to call for attention, as long as she has not begun to.
+    public var nudge: Act? {
+        (next == nil ? after : next?.act).flatMap { Act.nudges.contains($0) ? $0 : nil }
+    }
+
+    /// How she calls for attention now, if she does.
+    public var nudging: Act? {
+        switch motion {
+        case .peek: .peek
+        case .knock: .knock
+        case .beckon: .beckon
+        default: nil
+        }
+    }
+
+    /// She is in front of the screen and calls for attention.
+    public var isNudging: Bool {
+        nudging != nil
     }
 
     /// She is in front of the ground, or on her way there.
@@ -87,7 +105,7 @@ public struct Walker: Sendable {
         self.place = place
         if [.walk, .walkStart, .walkStop].contains(motion) {
             let act = next?.act ?? after
-            next = act == nil || act == .peek ? nil : Request(act: act)
+            next = act.map(Act.nudges.contains) ?? true ? nil : Request(act: act)
             (goal, after, turn) = (nil, nil, 0)
             begin(.idle)
         }
@@ -138,7 +156,7 @@ public struct Walker: Sendable {
         case .idle, .seated:
             frame = 0
             follow()
-        case .wave, .peek:
+        case .wave, .peek, .knock, .beckon:
             begin(.idle)
             follow()
         }
@@ -196,6 +214,8 @@ public struct Walker: Sendable {
         switch request.act {
         case .wave: begin(.wave)
         case .peek: begin(.peek)
+        case .knock: begin(.knock)
+        case .beckon: begin(.beckon)
         case .sit: begin(.sitDown)
         case nil: break
         }

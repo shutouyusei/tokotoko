@@ -39,7 +39,7 @@ struct TimerPane: View {
     private var note: String {
         switch settings.presence {
         case .timer: "She is away while you work, comes for your break, and goes home after it."
-        case .always: "She strolls in the distance while you work, and peeks in when your hands rest."
+        case .always: "She strolls in the distance while you work, and comes close when your hands rest."
         case .never: "She stays at home, and no time is counted."
         }
     }

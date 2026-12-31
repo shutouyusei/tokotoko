@@ -4,6 +4,7 @@ from typing import Dict
 
 from motion import acts, walk
 from motion.clip import FPS, Clip, Frame
+from motion.nudge import beckon, knock
 
 __all__ = ["FPS", "Clip", "Frame", "clips"]
 
@@ -19,5 +20,7 @@ def clips() -> Dict[str, Clip]:
         "seated": acts.seated(),
         "stand_up": acts.stand_up(),
         "peek": acts.peek(),
+        "knock": knock(),
+        "beckon": beckon(),
         "wave": acts.wave(),
     }

@@ -23,7 +23,8 @@ from rig import strike  # noqa: E402
 DIRECTIONS = 16  # sides from which the walk is seen; everything else is seen from the front
 ELEVATION, MIDDLE = 8, -0.80
 SIZE, UNIT = (600, 800), 260  # of a picture and of one of her units, in pixels
-CLOSE = 5 / 3  # the peek is shown larger than anything else, and is taken so much larger
+NEAR = ("peek", "knock", "beckon")  # what she does right in front of the screen
+CLOSE = 5 / 3  # is shown larger than anything else, and is taken so much larger
 
 logger = logging.getLogger("tokotoko")
 
@@ -48,7 +49,7 @@ def main() -> None:
     for name, i, frame in frames[part::parts]:
         strike(bones, frame.pose, frame.hips)
         look(frame.eyes)
-        zoom = CLOSE if name == "peek" else 1
+        zoom = CLOSE if name in NEAR else 1
         width, height = (round(side * zoom) for side in SIZE)
         for side in sides(name):
             path = out / name / f"{side:g}_{i:03d}.png"

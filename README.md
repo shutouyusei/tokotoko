@@ -32,9 +32,20 @@ keep typing.
 </tr>
 </table>
 
+<table align="center">
+<tr align="center">
+<td><img src="docs/media/knock.webp" height="200" alt="Mint pats the glass with her hand and tilts her head to listen"></td>
+<td><img src="docs/media/beckon.webp" height="200" alt="Mint waves both arms beside her head, smiling"></td>
+</tr>
+<tr align="center">
+<td><b>She pats the glass</b><br>to be noticed</td>
+<td><b>She waves both arms</b><br>to get you out of your chair</td>
+</tr>
+</table>
+
 - **She is not in your way.** While you work she is gone. She comes for the break and goes home after it.
-- **She does not give up.** Keep working through the break, and about a minute later she peeks in again,
-  unless you have told her to sit.
+- **She does not give up.** Keep working through the break, and about a minute later she is back: she peeks in, pats the
+  glass, or waves both arms, never the same twice in a row, unless you have told her to sit.
 - **Your screen has depth.** She is small in the distance and large up close, as if the desktop were a room behind glass.
 - **She weighs next to nothing.** While she is away there is no window and nothing is drawn: 0.0 % CPU on an M4.
   While she is out she takes 5–17 % of one core.
@@ -63,7 +74,7 @@ While her face is close to the screen she cannot be picked up: clicks go through
 | Setting | What she does |
 |---|---|
 | **Timer** | Comes for every break: 5 minutes after 25 of work. Work can be 5 to 120 minutes long, a break 1 to 30 |
-| **Always** | Strolls about in the distance while you work, and peeks in when your hands rest for two minutes. No break timer |
+| **Always** | Strolls about in the distance while you work, and comes close when your hands rest for two minutes. No break timer |
 | **Off** | Stays at home |
 
 ## Install
