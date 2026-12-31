@@ -1,9 +1,9 @@
-"""Draws her eyes, as SVG: open, half closed for a blink, closed, and closed with a smile.
+"""Draws her eyes, as SVG: open, half closed for a blink, closed, closed with a smile, and squeezed shut.
 
 An eye is drawn in pixels of the close-up sheet (2048 per unit) with its origin at the centre of the iris; x grows outward.
 """
 
-EYES = ("open", "half", "closed", "smile")
+EYES = ("open", "half", "closed", "smile", "tight")
 
 LASH = (
     "M-184 -112 Q-166 -146 -142 -166 L-160 -168 Q-138 -196 -112 -204 L-124 -212 Q-80 -240 -14 -240 Q96 -238 178 -158 Q208 -150 252 -112 Q238 -106 218 -110"
@@ -14,12 +14,18 @@ CLOSED = (
     " Q116 162 28 160 Q-92 152 -172 44 Z"
 )
 SMILE = "M-176 78 Q-92 -66 34 -70 Q168 -66 246 62 L276 74 Q256 88 232 86 Q146 -26 32 -30 Q-78 -26 -176 78 Z"
+TIGHT = "M206 -92 Q40 -40 -128 22 Q50 64 214 128"  # its tip points to her nose
 LOW_LASHES = '<path d="M104 148 l8 9 M134 134 l12 7" stroke="#6b2f28" stroke-width="6" stroke-linecap="round"/>'
 
 
 def eye(sign: int, look: str) -> str:
     """One eye; sign is 1 on her left and -1 on her right."""
     m = f'transform="scale({sign} 1)"'
+    if look == "tight":
+        return (
+            f'<g {m}><path d="{TIGHT}" fill="none" stroke="#4a221b" stroke-width="36" stroke-linecap="round"'
+            ' stroke-linejoin="round"/></g>'
+        )
     if look in ("closed", "smile"):
         crease = "M-120 -8 Q-20 34 96 18" if look == "closed" else "M-96 -128 Q0 -166 104 -138"
         return (

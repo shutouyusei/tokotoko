@@ -96,6 +96,7 @@ struct CharacterPane: View {
 
 /// How the app starts, and which one it is.
 struct GeneralPane: View {
+    let settings: Settings
     @State private var status = SMAppService.mainApp.status
     @State private var fault: String?
 
@@ -131,6 +132,7 @@ struct GeneralPane: View {
     }
 
     private func open(atLogin isWanted: Bool) {
+        settings.awaitsLogin = false  // from now on the user decides
         do {
             if isWanted { try SMAppService.mainApp.register() } else { try SMAppService.mainApp.unregister() }
             fault = nil

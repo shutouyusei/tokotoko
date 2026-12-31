@@ -92,7 +92,7 @@ final class Film {
         context.drawRadialGradient(
             gradient, startCenter: .zero, startRadius: 0, endCenter: .zero, endRadius: 1, options: [])
         context.restoreGState()
-        draw(picture, in: Picture.box(at: her.place, on: ground))
+        draw(picture, in: Picture.box(at: her.place, lift: her.lift, on: ground))
     }
 
     private func draw(_ pointer: Pointer) {

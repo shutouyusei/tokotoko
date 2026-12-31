@@ -54,12 +54,12 @@ keep typing.
 ## Pick her up
 
 <div align="center">
-<img src="docs/media/pick-up.webp" width="720" alt="The pointer picks Mint up, puts her on a window, and she sits down there">
+<img src="docs/media/pick-up.webp" width="720" alt="The pointer picks Mint up, she dangles with her eyes squeezed shut, lands on a window, and sits down there">
 </div>
 
 | | |
 |---|---|
-| **Drag** | Puts her anywhere on the screen. She walks on from there |
+| **Drag** | Lifts her off the ground, where she dangles like a kitten and paddles her feet. Let go, and she lands on her feet and walks on from there |
 | **Double-click** | She sits down and stays, or gets up again |
 | **Walking figure in the menu bar** | Time left, *Take a Break Now*, settings; while she is out also *Wave*, *Come and Peek* and *Sit Down* |
 
@@ -87,6 +87,8 @@ While her face is close to the screen she cannot be picked up: clicks go through
 The first time, Mint walks in at once, waves, and stays for about a minute, and the settings open. From then on she comes
 after every 25 minutes of work. Look for the walking figure in the menu bar: **Take a Break Now** brings her at any time.
 
+Tokotoko also opens at login from then on. To change that, switch off **Open at login** under **Settings → General**.
+
 ## Build it yourself
 
 Everything is made from the code in this repository, Mint included. You need the Command Line Tools,
@@ -113,7 +115,7 @@ the app, written in Swift, only picks the right picture and puts it in the right
 |---|---|
 | [`app/`](app/README.md) | The app: Swift, no dependencies |
 | [`model/`](model/README.md) | Mint: her model and her motions |
-| [`docs/`](docs/) | Notes on requirements, tasks and design (in Japanese) |
+| [`docs/design/`](docs/design/) | The drawings that Mint was modelled on |
 
 The films on this page are not screen recordings. They show the app's own pictures and movements on a desktop
 that was drawn for them; [`docs/media/make.sh`](docs/media/make.sh) makes them.

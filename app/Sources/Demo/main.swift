@@ -73,7 +73,8 @@ func pickUp() throws {
     let chest = CGPoint(x: start.x, y: start.y - grip * ground.scale(at: her.place.z))
     let away = CGPoint(x: 600, y: 560)
     let edge = CGPoint(x: 1225, y: 393)
-    let last = 330
+    let last = 360
+    var hand: Hand?
     for frame in 0..<last {
         var pointer = Film.Pointer(at: away)
         switch frame {
@@ -81,21 +82,23 @@ func pickUp() throws {
         case 24..<30: pointer = Film.Pointer(at: chest, isDown: true)
         case 30..<90:
             pointer = Film.Pointer(at: between(chest, edge, Double(frame - 30) / 60), isDown: true)
-            her.hold(at: ground.place(holding: grip, at: pointer.at))
-        case 90..<104:
+            if hand == nil { hand = Hand(on: her, at: chest, ground: ground) }
+            hand?.point = pointer.at
+            hand?.carry(&her, on: ground)
+        case 90..<134:
             if frame == 90 { her.release() }
             pointer.at = edge
-        case 104..<118:
-            if frame == 112 { her.sit(on: ground) }
-            pointer = Film.Pointer(at: edge, isDown: frame < 107 || 110..<113 ~= frame)
+        case 134..<148:
+            if frame == 142 { her.sit(on: ground) }
+            pointer = Film.Pointer(at: edge, isDown: frame < 137 || 140..<143 ~= frame)
         default:
-            pointer.at = between(edge, CGPoint(x: 880, y: 800), Double(frame - 118) / 40)
+            pointer.at = between(edge, CGPoint(x: 880, y: 800), Double(frame - 148) / 40)
         }
         her.tick(on: ground)
         guard frame.isMultiple(of: Film.every) else { continue }
         try film.shoot(
             her, on: ground, letters: 420, clock: "10:27",
-            caption: frame < 104 ? "Pick her up and put her anywhere." : "Double-click, and she sits down.",
+            caption: frame < 134 ? "Pick her up and put her anywhere." : "Double-click, and she sits down.",
             pointer: pointer, dim: max(0, 1 - Double(last - frame) / 10))
     }
 }

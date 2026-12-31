@@ -27,16 +27,22 @@ def build_head(tex: Path) -> None:
         skull(faces["open"])
         neck()
         ears(tex)
-    for path in faces.values():  # all stay in the file, although the material shows only one
+    strands = {
+        eyes: raster(hair_svg(DOME, lambda a, z: rho_at(teeth, a, z), eyes), tex / f"hair_{eyes}.png", 3072)
+        for eyes in ("open", "tight")  # all others have the hair of the first: only her brows differ
+    }
+    for path in (*faces.values(), *strands.values()):  # all stay in the file, although the materials show only one
         bpy.data.images.load(path, check_existing=True).use_fake_user = True
     with packed("hair", on_head):
-        hair(teeth, raster(hair_svg(DOME, lambda a, z: rho_at(teeth, a, z)), tex / "hair.png", 3072))
+        hair(teeth, strands["open"])
     with packed("clip", on_head):
         clip(teeth)
 
 
 def look(eyes: str) -> None:
-    """Open or close her eyes; one of EYES."""
+    """Open or close her eyes; one of EYES. Her mouth and her brows go with them."""
     if eyes not in EYES:
         raise ValueError(f"she cannot look {eyes}")
-    bpy.data.materials["skin_face_open"].node_tree.nodes["paint"].image = bpy.data.images[f"face_{eyes}.png"]
+    strands = "tight" if eyes == "tight" else "open"
+    for material, image in (("skin_face_open", f"face_{eyes}.png"), ("hair", f"hair_{strands}.png")):
+        bpy.data.materials[material].node_tree.nodes["paint"].image = bpy.data.images[image]

@@ -24,7 +24,7 @@ enum Presence: String, CaseIterable {
 @Observable
 final class Settings {
     private enum Key: String {
-        case presence, work, rest, size, hasStarted
+        case presence, work, rest, size, hasStarted, awaitsLogin
     }
 
     var presence: Presence { didSet { keep(presence.rawValue, as: .presence) } }
@@ -52,8 +52,16 @@ final class Settings {
 
     /// Whether the app has never been started here before; true only once.
     func isFirstStart() -> Bool {
-        defer { store.set(true, forKey: Key.hasStarted.rawValue) }
-        return !store.bool(forKey: Key.hasStarted.rawValue)
+        guard !store.bool(forKey: Key.hasStarted.rawValue) else { return false }
+        store.set(true, forKey: Key.hasStarted.rawValue)
+        awaitsLogin = true
+        return true
+    }
+
+    /// Whether the app is still to be added to the login items of its own accord.
+    var awaitsLogin: Bool {
+        get { store.bool(forKey: Key.awaitsLogin.rawValue) }
+        set { store.set(newValue, forKey: Key.awaitsLogin.rawValue) }
     }
 
     private func keep(_ value: Any, as key: Key) {

@@ -14,6 +14,22 @@ def _f(x: float, z: float) -> str:
     return f"{1024 + x * FACE_PX:.1f} {1024 - z * FACE_PX:.1f}"
 
 
+def _mouth(look: str) -> str:
+    """A smile, or a mouth that wails while her eyes are squeezed shut."""
+    line = 'fill="none" stroke="#6b2f28" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"'
+    if look != "tight":
+        return (
+            f'<path d="M{_f(-0.078, -0.339)} Q{_f(-0.050, -0.365)} {_f(-0.012, -0.369)}" {line}/>'
+            f'<path d="M{_f(0.012, -0.369)} Q{_f(0.050, -0.365)} {_f(0.078, -0.339)}" {line}/>'
+        )
+    lips = "M-70 40 C-78 -4 -40 -34 0 -34 C40 -34 78 -4 70 40 Q34 22 0 24 Q-34 22 -70 40 Z"
+    return (
+        f'<clipPath id="lips"><path d="{lips}"/></clipPath><g transform="translate({_f(0, -0.352)})">'
+        f'<path d="{lips}" fill="#d9706a"/><g clip-path="url(#lips)"><ellipse cy="30" rx="58" ry="34" fill="#f5a69b"/></g>'
+        f'<path d="{lips}" {line}/></g>'
+    )
+
+
 def face_svg(shadows: Sequence[Sequence[Tuple[float, float]]], look: str) -> str:
     """Face seen from the front; shadows are (x, z) polygons cast by the hair, look is one of EYES."""
     sh = "".join('<path d="M' + " L".join(_f(x, z) for x, z in poly) + ' Z"/>' for poly in shadows)
@@ -34,7 +50,6 @@ def face_svg(shadows: Sequence[Sequence[Tuple[float, float]]], look: str) -> str
         f'<path d="M{_f(k * 0.134, 0.056)} Q{_f(k * 0.215, 0.099)} {_f(k * 0.296, 0.032)} Q{_f(k * 0.215, 0.081)} {_f(k * 0.134, 0.056)} Z"/>'
         for k in (-1, 1)
     )
-    line = 'fill="none" stroke="#6b2f28" stroke-width="9" stroke-linecap="round"'
     return f'''<svg xmlns="http://www.w3.org/2000/svg" width="2048" height="2048" viewBox="0 0 2048 2048"><defs>
 <radialGradient id="bl"><stop offset="0" stop-color="#ff9f8c" stop-opacity=".5"/><stop offset=".5" stop-color="#ffa898" stop-opacity=".28"/><stop offset=".84" stop-color="#ffb0a0" stop-opacity="0"/></radialGradient>
 <linearGradient id="iris" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b7470"/><stop offset=".45" stop-color="#3f9086"/><stop offset=".75" stop-color="#74bd9f"/><stop offset="1" stop-color="#a4dab7"/></linearGradient>
@@ -42,7 +57,7 @@ def face_svg(shadows: Sequence[Sequence[Tuple[float, float]]], look: str) -> str
 <linearGradient id="lash" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3d1c17"/><stop offset=".6" stop-color="#4a221b"/><stop offset="1" stop-color="#7c3a2e"/></linearGradient></defs>
 <g fill="#fad8ca">{sh}</g>{blush}<g stroke="#ea9c8d" stroke-width="5" stroke-linecap="round">{hatch}</g>{eyes}<g fill="#8a6a5c">{brow}</g>
 <ellipse cx="{1024 + 0.001 * FACE_PX:.1f}" cy="{1024 + 0.268 * FACE_PX:.1f}" rx="6" ry="7.5" fill="#6b3a33"/><path d="M{_f(0.004, -0.247)} l5 -14" stroke="#fff" stroke-width="8" stroke-linecap="round"/>
-<path d="M{_f(-0.078, -0.339)} Q{_f(-0.050, -0.365)} {_f(-0.012, -0.369)}" {line}/><path d="M{_f(0.012, -0.369)} Q{_f(0.050, -0.365)} {_f(0.078, -0.339)}" {line}/></svg>'''
+{_mouth(look)}</svg>'''
 
 
 W, H = 4096, 2048
@@ -82,8 +97,8 @@ def _gloss(a: float, z: float, w: float, h: float, n: int, rnd: random.Random) -
     return "".join(out)
 
 
-def hair_svg(sf: Surf, rho: Callable[[float, float], float]) -> str:
-    """Hair paint in (azimuth, height) space; rho tells how far the sheet is pulled in."""
+def hair_svg(sf: Surf, rho: Callable[[float, float], float], look: str) -> str:
+    """Hair paint in (azimuth, height) space; rho tells how far the sheet is pulled in, look is one of EYES."""
     rnd = random.Random(7)
 
     def f(x: float, z: float) -> Tuple[float, float]:
@@ -200,9 +215,12 @@ def hair_svg(sf: Surf, rho: Callable[[float, float], float]) -> str:
             (-171, 0.25, 5, 0.065, 2),
         )
     )
-    # brows drawn over the bangs, as on the sheet
+    # brows drawn over the bangs, as on the sheet; with her eyes squeezed shut their outer ends hang
+    near, low, arch, under, end = (
+        (0.128, 0.100, 0.082, 0.060, 0.012) if look == "tight" else (0.134, 0.056, 0.099, 0.081, 0.032)
+    )
     brow = "".join(
-        f'<path d="M{_h(*f(s * 0.134, 0.056))} Q{_h(*f(s * 0.215, 0.099))} {_h(*f(s * 0.296, 0.032))} Q{_h(*f(s * 0.215, 0.081))} {_h(*f(s * 0.134, 0.056))} Z" fill="#54857c"/>'
+        f'<path d="M{_h(*f(s * near, low))} Q{_h(*f(s * 0.215, arch))} {_h(*f(s * 0.296, end))} Q{_h(*f(s * 0.215, under))} {_h(*f(s * near, low))} Z" fill="#54857c"/>'
         for s in (-1, 1)
     )
     wrap = "".join(

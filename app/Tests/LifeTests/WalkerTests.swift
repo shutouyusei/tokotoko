@@ -16,6 +16,7 @@ func sampleClips() throws -> Clips {
         "walk": moving(24, 0.862, loop: true),
         "walk_start": moving(10, 0.147), "walk_stop": moving(15, 0.286), "sit_down": still(55),
         "stand_up": still(55),
+        "dangle": still(48, loop: true), "land": still(31),
         "peek": still(121), "wave": still(91),
         "knock": still(103), "beckon": still(97),
     ])
@@ -128,20 +129,24 @@ struct WalkerTests {
         walker.hold(at: hand)
         for _ in 0..<300 { walker.tick(on: ground) }
         #expect(walker.place == hand)
-        #expect(walker.motion == .idle)
+        #expect(walker.motion == .dangle)
+        #expect(!walker.isFree)
         walker.release()
+        #expect(run() == [.dangle, .land, .idle])
         #expect(walker.isFree)
         #expect(walker.place == hand)
     }
 
-    @Test mutating func staysSeatedInTheHand() {
+    @Test mutating func sitsDownAgainAfterTheHand() {
         walker.ask(.sit)
         _ = run()
         let hand = Place(x: 2, z: 11)
         walker.hold(at: hand)
         for _ in 0..<200 { walker.tick(on: ground) }
+        #expect(walker.willSit)
+        #expect(!walker.isSitting)
         walker.release()
-        for _ in 0..<200 { walker.tick(on: ground) }
+        #expect(run() == [.dangle, .land, .idle, .sitDown, .seated] || walker.motion == .seated)
         #expect(walker.motion == .seated)
         #expect(walker.place == hand)
     }
@@ -154,9 +159,10 @@ struct WalkerTests {
         walker.hold(at: Place(x: 1, z: 12))
         for _ in 0..<200 { walker.tick(on: ground) }
         #expect(walker.willSit)
-        #expect(walker.motion == .idle || walker.motion == .seated)
+        #expect(walker.motion == .dangle)
         walker.release()
-        #expect(walker.motion == .sitDown || walker.motion == .seated)
+        for _ in 0..<100 where walker.motion != .seated { walker.tick(on: ground) }
+        #expect(walker.motion == .seated)
     }
 
     @Test mutating func wavesAfterADragButDoesNotCallForAttention() {
@@ -166,8 +172,8 @@ struct WalkerTests {
             for _ in 0..<40 { walker.tick(on: ground) }
             walker.hold(at: Place(x: 1, z: 12))
             walker.release()
-            #expect(walker.motion == motion)
-            _ = run()
+            #expect(run().contains(.wave) == (motion == .wave))
+            #expect(walker.isFree)
         }
     }
 
@@ -184,6 +190,50 @@ struct WalkerTests {
             _ = run()
             #expect(walker.isFree)
         }
+    }
+
+    @Test(arguments: 0..<30) mutating func danglesAtOnceWhateverSheDoes(moment: Int) {
+        for act in [Walker.Act.wave, .sit, .peek] {
+            walker.ask(act, at: Place(x: 2, z: 16))
+            for _ in 0..<moment * 10 { walker.tick(on: ground) }
+            walker.hold(at: Place(x: 1, z: 12), lift: 0.3)
+            #expect(walker.motion == .dangle)
+            #expect(walker.turn == 0)
+            walker.release()
+            walker.ask(nil)
+            _ = run()
+        }
+    }
+
+    @Test mutating func fallsFasterAndFasterAndCanBeCaughtAgain() {
+        walker.hold(at: Place(x: 1, z: 12), lift: 0.35)
+        walker.tick(on: ground)
+        #expect(walker.lift == 0.35)
+        walker.release()
+        var falls: [Double] = []
+        while walker.motion == .dangle, falls.count < 60 {
+            let lift = walker.lift
+            walker.tick(on: ground)
+            falls.append(lift - walker.lift)
+        }
+        #expect((4...10).contains(falls.count))
+        #expect(zip(falls.dropLast(), falls.dropLast().dropFirst()).allSatisfy { $0 < $1 })
+        #expect(walker.motion == .land)
+        #expect(walker.lift == 0)
+        for _ in 0..<5 { walker.tick(on: ground) }
+        walker.hold(at: Place(x: 1, z: 12), lift: 0.35)
+        #expect(walker.motion == .dangle)
+    }
+
+    @Test mutating func standsAfterTheHandIfSheIsAskedTo() {
+        walker.ask(.sit)
+        _ = run()
+        walker.hold(at: Place(x: 1, z: 12))
+        walker.ask(nil)
+        #expect(!walker.willSit)
+        walker.release()
+        #expect(run().last == .idle)
+        #expect(walker.isFree)
     }
 
     @Test(arguments: 0..<60) mutating func sitsWithinReachWhenAskedOnTheWayToPeek(moment: Int) {

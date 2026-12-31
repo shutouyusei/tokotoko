@@ -19,8 +19,8 @@ final class Companion: NSObject, Visitor {
     private var last: CFTimeInterval?
     /// Frames of her motion that are due.
     private var owed = 0.0
-    /// Height above her feet where she is held, and how far to the side.
-    private var grip = (part: 0.0, side: 0.0)
+    /// Whoever holds her, while she is held.
+    private var hand: Hand?
 
     var size = 1.0 { didSet { refit() } }
 
@@ -73,7 +73,7 @@ final class Companion: NSObject, Visitor {
     func vanish() {
         clock?.invalidate()
         stage?.close()
-        (clock, stage) = (nil, nil)
+        (clock, stage, hand) = (nil, nil, nil)
         figure.clear()
         store.clear()
     }
@@ -119,9 +119,10 @@ final class Companion: NSObject, Visitor {
         let mouse = pointer()
         let news = Surroundings(quiet: Senses.quiet, pointer: down(mouse))
         // The release can go astray, as when the screen changes during a drag.
-        if walker.isHeld, NSEvent.pressedMouseButtons & 1 == 0 { walker.release() }
+        if walker.isHeld, NSEvent.pressedMouseButtons & 1 == 0 { letGo() }
         while owed > 0.5 {
             owed -= 1
+            hand?.carry(&walker, on: ground)
             mind.tick(&walker, on: ground, among: news)
             walker.tick(on: ground)
         }
@@ -134,7 +135,7 @@ final class Companion: NSObject, Visitor {
     private func draw() {
         let height = Picture.box(at: walker.place, on: ground).height * (stage?.backingScaleFactor ?? 2)
         guard let frame = store.frame(Picture(of: walker), height: height) else { return }
-        figure.show(frame, at: walker.place, on: ground)
+        figure.show(frame, of: walker, on: ground)
         let count = clips[walker.motion].ahead.count
         store.prepare(
             (1...Self.ahead).map {
@@ -156,19 +157,17 @@ final class Companion: NSObject, Visitor {
 
 extension Companion: StageDelegate {
     func grab(at point: CGPoint) {
-        let feet = ground.point(of: walker.place)
-        let scale = ground.scale(at: walker.place.z)
-        let spot = down(point)
-        grip = ((feet.y - spot.y) / scale, (spot.x - feet.x) / scale)
+        hand = Hand(on: walker, at: down(point), ground: ground)
+        hand?.carry(&walker, on: ground)
     }
 
     func drag(to point: CGPoint) {
-        var place = ground.place(holding: grip.part, at: down(point))
-        place.x -= grip.side
-        walker.hold(at: ground.inside(place))
+        hand?.point = down(point)
     }
 
     func letGo() {
+        hand?.carry(&walker, on: ground)  // to where the mouse has gone since the last frame
+        hand = nil
         walker.release()
     }
 
