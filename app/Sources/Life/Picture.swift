@@ -38,8 +38,11 @@ public struct Picture: Hashable, Sendable {
     }
 
     /// Where a picture of her goes on the screen, down from the upper left corner.
-    public static func box(at place: Place, on ground: Ground) -> CGRect {
-        let feet = ground.point(of: place)
+    ///
+    /// - Parameter lift: How far she is above the ground, in her units.
+    public static func box(at place: Place, lift: Double = 0, on ground: Ground) -> CGRect {
+        var feet = ground.point(of: place)
+        feet.y -= lift * ground.scale(at: place.z)
         let height = ground.scale(at: place.z) / unit
         return CGRect(
             x: feet.x - height * shape / 2, y: feet.y - height * soles, width: height * shape, height: height)

@@ -19,6 +19,8 @@ public struct Walker: Sendable {
     /// Distance from the goal at which she stops: at once, and at the end of a step.
     private static let arrival = 0.55
     private static let lastStep = 0.72
+    /// How much faster she falls with every frame, in her units.
+    private static let gravity = 0.02
     /// Ground she covers towards the screen while she turns round to face it.
     private static let turnabout = 1.05
 
@@ -29,6 +31,10 @@ public struct Walker: Sendable {
     public private(set) var frame = 0
     public private(set) var isSitting = false
     public private(set) var isHeld = false
+    /// How far she is above the ground, in her units.
+    public private(set) var lift = 0.0
+    /// How far she has fallen in the last frame.
+    private var fall = 0.0
 
     private let clips: Clips
     private var goal: Place?
@@ -81,25 +87,39 @@ public struct Walker: Sendable {
         next?.goal = nil
     }
 
-    /// Takes her by the hand to a place; she stops walking, but still sits down or waves if asked to.
-    public mutating func hold(at place: Place) {
+    /// Lifts her to a place above the ground, where she kicks and flails.
+    ///
+    /// Once she has landed she sits down again if she sat, and does what she was asked for, but does not peek.
+    public mutating func hold(at place: Place, lift: Double = 0) {
         isHeld = true
-        self.place = place
-        if [.walk, .walkStart, .walkStop].contains(motion) {
+        (self.place, self.lift, fall) = (place, lift, 0)
+        if motion != .dangle {
+            let sits = willSit
+            if next != nil { after = nil }  // she was asked for something else since
             let act = next?.act ?? after
             next = act == nil || act == .peek ? nil : Request(act: act)
             (goal, after, turn) = (nil, nil, 0)
-            begin(.idle)
+            if sits { next = Request(act: .sit) }
+            isSitting = false
+            begin(.dangle)
         }
     }
 
+    /// Lets go of her: she falls, and lands on her feet.
     public mutating func release() {
         isHeld = false
-        if motion == .idle || motion == .seated { follow() }
     }
 
     /// Moves her on by one frame.
     public mutating func tick(on ground: Ground) {
+        guard !isHeld, motion == .dangle else { return go(on: ground) }
+        fall += Self.gravity
+        lift = max(0, lift - fall)
+        if lift == 0 { begin(.land) } else { step() }
+    }
+
+    /// Goes on with the motion she is in.
+    private mutating func go(on ground: Ground) {
         step()
         guard !isHeld else { return }
         let ahead = clips[motion].ahead[frame]
@@ -135,6 +155,11 @@ public struct Walker: Sendable {
             isSitting = false
             begin(.idle)
             follow()
+        case .land:
+            begin(.idle)
+            follow()
+        case .dangle:
+            frame = 0
         case .idle, .seated:
             frame = 0
             follow()

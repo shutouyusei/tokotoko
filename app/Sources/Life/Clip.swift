@@ -7,6 +7,8 @@ public enum Motion: String, CaseIterable, Sendable {
     case walkStop = "walk_stop"
     case sitDown = "sit_down"
     case standUp = "stand_up"
+    /// In the air, in someone's hand, and back on her feet.
+    case dangle, land
 }
 
 /// One motion: what the model says about its frames.
